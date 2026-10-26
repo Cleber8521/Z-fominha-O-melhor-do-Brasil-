@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <!-- Deus é fiel. -->
 <!-- Declara que este documento usa HTML5 -->
@@ -18,12 +19,11 @@
     <!-- Título exibido na aba do navegador -->
 
     <link rel="stylesheet" href="style.css">
-    <!-- Conecta o arquivo de estilos CSS -->
+    <!-- Conecta o arquivo de estilos (CSS) -->
 
-    <!-- Fonte do projeto -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
 </head>
 
@@ -36,97 +36,64 @@
         <div class="header-container">
             <!-- Container que agrupa e centraliza o conteúdo do header -->
 
-        <!-- LOGO -->
             <a href="./index.html" class="logo">
-                <!-- Logo clicável, leva para a página inicial -->
+                <!-- Logo clicável, leva para a home -->
 
-                <img 
-                    src="./Assets/10154ccf-c654-463b-83f0-b17955331cc9.jpg"
-                    alt="Logo Zé Fominha"
-                    width="40"
-                >
-                <!-- Imagem da logo -->
+                <img src="./Assets/10154ccf-c654-463b-83f0-b17955331cc9.jpg" alt="Logo Zé Fominha" width="60">
+                <!-- img: adiciona imagem / src: caminho da imagem / alt: legenda da imagem -->
 
                 <span class="logo-text">
-                    <span class="logo-title">Zé Fominha</span>
-                    <span class="logo-subtitle">O melhor delivery</span>
+                    <span class="logo-tittle">Zé Fominha</span>
+                    <span class="Logo-subtitle">O melhor delivery</span>
                 </span>
 
             </a>
 
-            <!-- MENU DE NAVEGAÇÃO -->
             <nav class="main-nav">
                 <!-- Tag semântica para o menu de navegação -->
 
-                <a href="./index.html" class="nav-link">
-                    Início
-                </a>
-                <!-- "active" destaca a página atual -->
+                <a href="./index.html" class="nav-link active">Início</a>
+                <!-- a (link) para navegação | "active" destaca a página atual -->
 
-                <a href="./cardapio.html" class="nav-link">
-                    Cardápio
-                </a>
-
-                <a href="./Carrinho.html" class="nav-link">
-                    Carrinho
-                </a>
-
-                <a href="./Sobre.html" class="nav-link">
-                    Sobre
-                </a>
+                <a href="./cardapio.html" class="nav-link">Cardápio</a>
+                <a href="./Sobre.html" class="nav-link">Sobre</a>
+                <a href="./Carrinho.html" class="nav-link">Carrinho</a>
 
             </nav>
 
-            <!-- AÇÕES DO HEADER -->
             <div class="header-actions">
-                <!-- Agrupa o campo de busca e o botão -->
+                <!-- Agrupa os botões de busca e botão CTA -->
 
                 <div class="search-box">
+                    <input type="text" placeholder="Buscar" aria-label="Buscar">
+                    <!-- Input: campo de entrada | placeholder some assim que o usuário digita -->
 
-                    <input 
-                        type="text" 
-                        placeholder="Buscar"
-                        aria-label="Buscar"
-                    >
-                    <!-- Campo de busca -->
-
-                    <img 
-                        class="search-icon"
-                        src="./Assets/icons8-pesquisar.svg"
-                        alt=""
-                        width="20"
-                    >
-                    <!-- Ícone da lupa -->
+                    <img class="search-icon" src="./Assets/icons8-pesquisar.svg" alt="" width="20">
+                    <!-- Ícone vetorial da lupa -->
 
                 </div>
 
-                <button type="button" class="btn-primary">
-                    Cadastrar conta
-                </button>
-                <!-- Botão de ação -->
+                <button type="button" class="btn-primary">Cadastrar conta</button>
+                <!-- Botão para ações de página -->
 
-                <button type="button" class="btn-primary">
-                    Acessar conta
-                </button>
-                <!-- Botão de ação -->
+                <button type="button" class="btn-primary">Acessar conta</button>
+                <!-- Botão para ações de página -->
+
+                <button type="button" class="hamburguer" id="btn-menu">☰</button>
+                <!-- Botão do menu hambúrguer para telas pequenas --> 
 
             </div>
-
         </div>
     </header>
 
-    <!-- CONTEÚDO PRINCIPAL -->
-    <main>
+    <h1>Recomendações do dia:</h1>
 
-        <h1>Recomendações do dia:</h1>
+    <img
+        class="imagem-cardapio"
+        src="./Assets/d485be4c-7fac-41a2-88e5-4ff4cf066d89.png"
+        alt="Hambúrguer recomendado pelo Zé Fominha"
+    >
 
-    </main>
-
+    <script src="js/script.js"></script>
 </body>
 </html>
-
-<img 
-    class="imagem-cardapio"
-    src="./Assets/d485be4c-7fac-41a2-88e5-4ff4cf066d89.png"
-    alt="Hamburguer menu"
->

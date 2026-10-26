@@ -1,26 +1,23 @@
-/* Cabeçalho da Escola Digital Livre: logo, menu (nav), busca e botão (actions) */
 
-/* VARIÁVEIS GLOBAIS */
+/* Variaveis Globais (cores e fontes reutilizadas no CSS) */
 :root {
-    --color-primary: #ff1a1a; /* Cor principal */
-    --color-primary-dark: #ca3945; /* Versão escura da cor principal */
-    --color-text: #000000; /* Cor do texto principal */
-    --color-text-light: #4e4e4e; /* Cor do texto secundário */
-    --color-border: #E5E7EB; /* Cor das bordas */
-    --color-bg: #FFFFFF; /* Cor de fundo */
-    --font-main: 'Inter', sans-serif; /* Fonte principal */
+    --color-primary: #ff1a1a; /* cor principal */
+    --color-primary-dark: #ca3945; /* versão escura */
+    --color-text: #000000; /* cor do texto principal */
+    --color-text-light: #4e4e4e; /* cor de texto secundário */
+    --color-border: #E5E7EB; /* cor da borda */
+    --color-bg: #FFF; /* cor de fundo */
+    --font-main: 'Inter', sans-serif; /* fonte principal */
 }
 
-/* RESET */
 * {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+    margin: 0; /* Espaçamento externo */
+    padding: 0; /* Espaçamento interno */
+    box-sizing: border-box; /* padding e border não aumentam o tamanho do elemento */
 }
 
-/* CONFIGURAÇÕES GERAIS */
 body {
-    font-family: var(--font-main);
+    font-family: var(--font-main); /* Tipo da fonte do Projeto */
     background-color: var(--color-bg);
     color: var(--color-text);
 }
@@ -29,35 +26,49 @@ body {
 
 .header {
     width: 100%;
-    background-color: var(--font-main);
-    border-bottom: 1px solid var(--color-border);
-    position: sticky;
+    background-color: var(--color-bg);
+    border-bottom: 1px solid var(--color-border); /* borda inferior */
+    position: sticky; /* header "gruda" no topo ao rolar a página */
     top: 0;
-    z-index: 100;
+    z-index: 100; /* garante que fique acima de outros elementos */
 }
 
 .header-container {
-    max-width: 1200px;
+    max-width: 1200px; /* largura máxima do conteúdo */
     margin: 0 auto;
     padding: 16px 24px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 24px;
+    display: flex; /* Organizar os elementos lado a lado */
+    align-items: center; /* Centraliza verticalmente */
+    justify-content: space-between; /* Logo, menu e botões ficam nas pontas */
+    gap: 24px; /* Espaçamento entre os elementos */
 }
 
-/* LOGO*/
+/* LOGO */
 
 .logo {
     display: flex;
     align-items: center;
     gap: 8px;
-    text-decoration: none;
+    text-decoration: none; /* Remove sublinhado do texto */
+    flex-shrink: 0;
 }
 
 .logo img {
-    width: auto;
+    width: 60px;
     height: auto;
+    display: block;
+    flex-shrink: 0;
+}
+
+.logo-tittle {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--color-text);
+}
+
+.Logo-subtitle {
+    font-size: 12px;
+    color: var(--color-text-light);
 }
 
 .logo-text {
@@ -65,37 +76,32 @@ body {
     flex-direction: column;
 }
 
-.logo-subtitle {
-    font-size: 12px;
-    color: var(--color-text-light);
-}
-
 /* NAVEGAÇÃO */
 
 .main-nav {
     display: flex;
-    align-items: center;
-    gap: 32px;
+    align-items: center; /* Centraliza os links verticalmente */
+    gap: 32px; /* Espaço entre os links */
 }
 
 .nav-link {
-    text-decoration: none;
+    text-decoration: none; /* Remove a estilização padrão dos itens */
     font-size: 14px;
     font-weight: 500;
     color: var(--color-text-light);
-    transition: color 0.2s ease;
+    transition: color 0.2s ease; /* Muda a cor suavemente */
 }
 
 .nav-link:hover {
-    color: var(--color-text);
+    color: var(--color-text); /* Muda a cor ao passar o mouse */
 }
 
 .nav-link.active {
-    color: var(--color-primary);
+    color: var(--color-primary); /* Destaca o link da página atual */
     font-weight: 600;
 }
 
-/* AÇÕES DO HEADER*/
+/* AÇÕES HEADER (Busca + botão) */
 
 .header-actions {
     display: flex;
@@ -103,26 +109,26 @@ body {
     gap: 16px;
 }
 
-/* CAMPO DE BUSCA */
+/* BUSCA */
 
 .search-box {
-    position: relative;
+    position: relative; /* Serve para posicionar o ícone da lupa */
     display: flex;
     align-items: center;
 }
 
 .search-box input {
     font-family: var(--font-main);
+    padding: 10px 40px 10px 16px; /* Espaço extra à direita para caber o ícone */
     width: 220px;
-    padding: 10px 40px 10px 16px;
-    border: 1px solid var(--color-border);
-    border-radius: 8px;
+    border: 1px solid var(--color-border); /* Borda do input */
+    border-radius: 8px; /* Borda arredondada */
     font-size: 14px;
-    outline: none;
+    outline: none; /* Remove a borda azul padrão do navegador */
 }
 
 .search-box input:focus {
-    border-color: var(--color-primary);
+    border-color: var(--color-primary); /* Muda a cor da borda ao focar */
 }
 
 .search-box input::placeholder {
@@ -130,50 +136,104 @@ body {
 }
 
 .search-icon {
-    position: absolute;
+    position: absolute; /* Posiciona o ícone sobre o input */
     right: 14px;
+    pointer-events: none; /* Impede o ícone de atrapalhar a clicar no input */
     width: 20px;
-    fill: var(--color-text-light);
-    pointer-events: none;
+    height: auto;
 }
-
-/* BOTÃO PRINCIPAL */
 
 .btn-primary {
     font-family: var(--font-main);
     background-color: var(--color-primary);
-    color: #ffffff;
+    color: #FFF;
     border: none;
     padding: 10px 20px;
     border-radius: 8px;
     font-size: 14px;
     font-weight: 600;
-    cursor: pointer;
-    white-space: nowrap;
+    cursor: pointer; /* Mostra que é clicável */
+    white-space: nowrap; /* Impede o texto do botão de quebrar linha */
     transition: background-color 0.2s ease;
 }
 
 .btn-primary:hover {
-    background-color: var(--color-primary-dark);
+    background-color: var(--color-primary-dark); /* Muda a cor ao passar o mouse */
 }
 
-
-.logo img {
-    width: 70px;
-    height: auto;
+.hamburguer {
+    display: none;
+    font-size: 24px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--color-text);
 }
 
-main h1 {
+/* TÍTULO PRINCIPAL */
+
+h1 {
     font-size: 30px;
     font-weight: 700;
     margin: 20px 0;
-    color: rgb(0, 0, 0);
+    color: var(--color-text);
     text-align: center;
 }
 
+/* IMAGEM DO CARDÁPIO */
+
 .imagem-cardapio {
     width: 500px;
+    max-width: 100%;
     height: auto;
     display: block;
     margin: 20px auto;
+}
+
+/* Telas pequenas (celulares) */
+@media (max-width: 768px) {
+    .header-container {
+        gap: 12px;
+        padding: 16px;
+    }
+
+    .logo img {
+        width: 50px;
+    }
+
+    .search-box {
+        display: none;
+    }
+
+    /* Classe que o JavaScript utiliza */
+    .main-nav {
+        display: none;
+        flex-direction: column;
+        align-items: flex-start;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background-color: var(--color-bg);
+        border-bottom: 1px solid var(--color-border);
+        padding: 16px 24px;
+        gap: 16px;
+    }
+
+    /* Classe adicionada pelo JavaScript para abrir o menu */
+    .main-nav.active {
+        display: flex;
+    }
+
+    .btn-primary {
+        display: flex;
+        padding: 10px 12px;
+        font-size: 12px;
+    }
+
+    .hamburguer {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
 }

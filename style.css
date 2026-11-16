@@ -1,23 +1,28 @@
 
+/* =========================================================
+   ZÉ FOMINHA - CSS COMPLETO
+   Base original preservada + correções complementares
+   ========================================================= */
+
 /* Variaveis Globais (cores e fontes reutilizadas no CSS) */
 :root {
-    --color-primary: #ff1a1a; /* cor principal */
-    --color-primary-dark: #ca3945; /* versão escura */
-    --color-text: #000000; /* cor do texto principal */
-    --color-text-light: #4e4e4e; /* cor de texto secundário */
-    --color-border: #E5E7EB; /* cor da borda */
-    --color-bg: #FFF; /* cor de fundo */
-    --font-main: 'Inter', sans-serif; /* fonte principal */
+    --color-primary: #ff1a1a;
+    --color-primary-dark: #ca3945;
+    --color-text: #000000;
+    --color-text-light: #4e4e4e;
+    --color-border: #E5E7EB;
+    --color-bg: #FFF;
+    --font-main: 'Inter', sans-serif;
 }
 
 * {
-    margin: 0; /* Espaçamento externo */
-    padding: 0; /* Espaçamento interno */
-    box-sizing: border-box; /* padding e border não aumentam o tamanho do elemento */
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
 }
 
 body {
-    font-family: var(--font-main); /* Tipo da fonte do Projeto */
+    font-family: var(--font-main);
     background-color: var(--color-bg);
     color: var(--color-text);
 }
@@ -27,20 +32,20 @@ body {
 .header {
     width: 100%;
     background-color: var(--color-bg);
-    border-bottom: 1px solid var(--color-border); /* borda inferior */
-    position: sticky; /* header "gruda" no topo ao rolar a página */
+    border-bottom: 1px solid var(--color-border);
+    position: sticky;
     top: 0;
-    z-index: 100; /* garante que fique acima de outros elementos */
+    z-index: 100;
 }
 
 .header-container {
-    max-width: 1200px; /* largura máxima do conteúdo */
+    max-width: 1200px;
     margin: 0 auto;
     padding: 16px 24px;
-    display: flex; /* Organizar os elementos lado a lado */
-    align-items: center; /* Centraliza verticalmente */
-    justify-content: space-between; /* Logo, menu e botões ficam nas pontas */
-    gap: 24px; /* Espaçamento entre os elementos */
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
 }
 
 /* LOGO */
@@ -49,7 +54,7 @@ body {
     display: flex;
     align-items: center;
     gap: 8px;
-    text-decoration: none; /* Remove sublinhado do texto */
+    text-decoration: none;
     flex-shrink: 0;
 }
 
@@ -80,24 +85,24 @@ body {
 
 .main-nav {
     display: flex;
-    align-items: center; /* Centraliza os links verticalmente */
-    gap: 32px; /* Espaço entre os links */
+    align-items: center;
+    gap: 32px;
 }
 
 .nav-link {
-    text-decoration: none; /* Remove a estilização padrão dos itens */
+    text-decoration: none;
     font-size: 14px;
     font-weight: 500;
     color: var(--color-text-light);
-    transition: color 0.2s ease; /* Muda a cor suavemente */
+    transition: color 0.2s ease;
 }
 
 .nav-link:hover {
-    color: var(--color-text); /* Muda a cor ao passar o mouse */
+    color: var(--color-text);
 }
 
 .nav-link.active {
-    color: var(--color-primary); /* Destaca o link da página atual */
+    color: var(--color-primary);
     font-weight: 600;
 }
 
@@ -112,23 +117,23 @@ body {
 /* BUSCA */
 
 .search-box {
-    position: relative; /* Serve para posicionar o ícone da lupa */
+    position: relative;
     display: flex;
     align-items: center;
 }
 
 .search-box input {
     font-family: var(--font-main);
-    padding: 10px 40px 10px 16px; /* Espaço extra à direita para caber o ícone */
+    padding: 10px 40px 10px 16px;
     width: 220px;
-    border: 1px solid var(--color-border); /* Borda do input */
-    border-radius: 8px; /* Borda arredondada */
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
     font-size: 14px;
-    outline: none; /* Remove a borda azul padrão do navegador */
+    outline: none;
 }
 
 .search-box input:focus {
-    border-color: var(--color-primary); /* Muda a cor da borda ao focar */
+    border-color: var(--color-primary);
 }
 
 .search-box input::placeholder {
@@ -136,9 +141,9 @@ body {
 }
 
 .search-icon {
-    position: absolute; /* Posiciona o ícone sobre o input */
+    position: absolute;
     right: 14px;
-    pointer-events: none; /* Impede o ícone de atrapalhar a clicar no input */
+    pointer-events: none;
     width: 20px;
     height: auto;
 }
@@ -152,13 +157,13 @@ body {
     border-radius: 8px;
     font-size: 14px;
     font-weight: 600;
-    cursor: pointer; /* Mostra que é clicável */
-    white-space: nowrap; /* Impede o texto do botão de quebrar linha */
+    cursor: pointer;
+    white-space: nowrap;
     transition: background-color 0.2s ease;
 }
 
 .btn-primary:hover {
-    background-color: var(--color-primary-dark); /* Muda a cor ao passar o mouse */
+    background-color: var(--color-primary-dark);
 }
 
 .hamburguer {
@@ -191,6 +196,7 @@ h1 {
 }
 
 /* Telas pequenas (celulares) */
+
 @media (max-width: 768px) {
     .header-container {
         gap: 12px;
@@ -205,7 +211,6 @@ h1 {
         display: none;
     }
 
-    /* Classe que o JavaScript utiliza */
     .main-nav {
         display: none;
         flex-direction: column;
@@ -220,7 +225,6 @@ h1 {
         gap: 16px;
     }
 
-    /* Classe adicionada pelo JavaScript para abrir o menu */
     .main-nav.active {
         display: flex;
     }
@@ -238,8 +242,8 @@ h1 {
     }
 }
 
-
 /* Modo escuro */
+
 body.escuro {
     background-color: #121212;
     color: #f5f5f5;
@@ -276,4 +280,1539 @@ body.escuro .search-box input {
 body.escuro .main-nav {
     background-color: #1e1e1e;
     border-bottom-color: #444;
+}
+
+/* =========================================================
+   ZÉ FOMINHA - ESTILOS GERAIS
+   ========================================================= */
+
+/* Variáveis globais */
+
+:root {
+    --color-primary: #FFC107;
+    --color-primary-dark: #E0A800;
+    --color-primary-light: #FFF3CD;
+
+    --color-secondary: #E63924;
+    --color-secondary-dark: #C92D1B;
+
+    --color-success: #198754;
+
+    --color-text: #202020;
+    --color-text-light: #777777;
+
+    --color-bg: #FFFFFF;
+    --color-bg-soft: #FFF9EC;
+
+    --color-border: #EEEEEE;
+    --color-footer: #171717;
+
+    --radius: 14px;
+    --font-main: 'Inter', sans-serif;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: var(--font-main);
+    color: var(--color-text);
+    line-height: 1.5;
+    background-color: var(--color-bg);
+}
+
+ul {
+    list-style: none;
+}
+
+a {
+    text-decoration: none;
+}
+
+img {
+    max-width: 100%;
+    display: block;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 24px;
+}
+
+.section-title {
+    font-size: 26px;
+    font-weight: 800;
+}
+
+/* =========================================================
+   HEADER
+   ========================================================= */
+
+.header {
+    width: 100%;
+    background-color: var(--color-bg);
+    border-bottom: 1px solid var(--color-border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.header-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+}
+
+/* LOGO (usada no header e no footer) */
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.logo img {
+    width: 60px;
+    height: auto;
+    display: block;
+    flex-shrink: 0;
+}
+
+.logo-text {
+    display: flex;
+    flex-direction: column;
+}
+
+.logo-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--color-text);
+}
+
+.logo-subtitle {
+    font-size: 12px;
+    color: var(--color-text-light);
+}
+
+/* NAVEGAÇÃO */
+
+.main-nav {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+}
+
+.nav-link {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--color-text-light);
+    transition: color 0.2s ease;
+}
+
+.nav-link:hover {
+    color: var(--color-text);
+}
+
+.nav-link.active {
+    color: var(--color-secondary);
+    font-weight: 600;
+}
+
+/* AÇÕES (busca + botões) */
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.search-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.search-box input {
+    font-family: var(--font-main);
+    padding: 10px 40px 10px 16px;
+    width: 220px;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    font-size: 14px;
+    outline: none;
+}
+
+.search-box input:focus {
+    border-color: var(--color-secondary);
+}
+
+.search-box input::placeholder {
+    color: var(--color-text-light);
+}
+
+.search-icon {
+    position: absolute;
+    right: 14px;
+    pointer-events: none;
+    width: 20px;
+    height: auto;
+}
+
+.btn-primary {
+    font-family: var(--font-main);
+    background-color: var(--color-secondary);
+    color: #FFFFFF;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.2s ease;
+}
+
+.btn-primary:hover {
+    background-color: var(--color-secondary-dark);
+}
+
+.hamburguer {
+    display: none;
+    font-size: 24px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--color-text);
+}
+
+/* =========================================================
+   ÍCONES - MATERIAL SYMBOLS
+   ========================================================= */
+
+.material-symbols-outlined {
+    font-size: 24px;
+    line-height: 1;
+    flex-shrink: 0;
+
+    font-variation-settings:
+        'FILL' 0,
+        'wght' 400,
+        'GRAD' 0,
+        'opsz' 24;
+}
+
+.material-symbols-outlined.icon-sm {
+    font-size: 20px;
+}
+
+.material-symbols-outlined.icon-xs {
+    font-size: 18px;
+}
+
+/* =========================================================
+   HERO
+   ========================================================= */
+
+.hero {
+    background: linear-gradient(135deg, #FFF4D6 0%, #FFFFFF 100%);
+    padding: 72px 0;
+    overflow: hidden;
+}
+
+.hero-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 48px;
+}
+
+.hero-content {
+    flex: 1.2;
+}
+
+.hero-image {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+}
+
+.hero-image img {
+    width: 100%;
+    max-width: 520px;
+    border-radius: 20px;
+    object-fit: cover;
+}
+
+.hero-title {
+    font-size: 48px;
+    font-weight: 900;
+    line-height: 1.15;
+    margin-bottom: 20px;
+    color: #171717;
+}
+
+.text-highlight {
+    display: block;
+    color: var(--color-secondary);
+}
+
+.hero-text {
+    font-size: 17px;
+    color: #555555;
+    margin-bottom: 32px;
+    max-width: 520px;
+}
+
+.hero-buttons {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 40px;
+}
+
+/* BOTÕES DO HERO / CTA */
+
+.btn-hero,
+.btn-hero-outline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    font-size: 15px;
+    font-weight: 800;
+
+    padding: 14px 26px;
+    border-radius: 10px;
+    border: 2px solid transparent;
+
+    transition: all 0.25s ease;
+    cursor: pointer;
+}
+
+.btn-hero {
+    background-color: var(--color-secondary);
+    color: #FFFFFF;
+}
+
+.btn-hero:hover {
+    background-color: var(--color-secondary-dark);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 18px rgba(230, 57, 36, 0.2);
+}
+
+.btn-hero .material-symbols-outlined {
+    transition: transform 0.2s ease;
+}
+
+.btn-hero:hover .material-symbols-outlined {
+    transform: translateX(4px);
+}
+
+.btn-hero-outline {
+    background-color: transparent;
+    border-color: var(--color-primary-dark);
+    color: #222222;
+}
+
+.btn-hero-outline:hover {
+    background-color: var(--color-primary-light);
+}
+
+/* VANTAGENS */
+
+.hero-features {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+}
+
+.hero-feature {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.hero-feature strong {
+    display: block;
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.hero-feature small {
+    font-size: 13px;
+    color: var(--color-text-light);
+}
+
+.feature-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+
+    background-color: var(--color-secondary);
+    color: #FFFFFF;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.feature-icon .material-symbols-outlined {
+    font-size: 23px;
+}
+
+.feature-icon-green {
+    background-color: var(--color-success);
+}
+
+/* =========================================================
+   DESTAQUES DO CARDÁPIO
+   ========================================================= */
+
+.courses {
+    padding: 64px 0;
+    background-color: #FFFFFF;
+}
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 28px;
+}
+
+.section-header .section-title {
+    color: #171717;
+}
+
+.link-arrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    color: var(--color-secondary);
+    font-size: 14px;
+    font-weight: 800;
+
+    transition: color 0.2s ease;
+}
+
+.link-arrow:hover {
+    color: var(--color-secondary-dark);
+    text-decoration: underline;
+}
+
+/* CARROSSEL */
+
+.carousel {
+    position: relative;
+}
+
+.course-list {
+    display: flex;
+    gap: 20px;
+
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+
+    padding: 8px 4px 20px;
+    scrollbar-width: none;
+}
+
+.course-list::-webkit-scrollbar {
+    display: none;
+}
+
+/* CARDS */
+
+.course-card {
+    flex: 0 0 270px;
+    scroll-snap-align: start;
+
+    background-color: #FFFFFF;
+    border: 1px solid #EEEEEE;
+    border-radius: 16px;
+    padding: 22px;
+
+    display: flex;
+    flex-direction: column;
+
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+}
+
+.course-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.10);
+}
+
+.course-icon {
+    width: 54px;
+    height: 54px;
+    border-radius: 12px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    color: #FFFFFF;
+    margin-bottom: 18px;
+}
+
+.course-icon .material-symbols-outlined {
+    font-size: 30px;
+}
+
+.icon-blue {
+    background-color: #2563EB;
+}
+
+.icon-orange {
+    background-color: var(--color-secondary);
+}
+
+.icon-yellow {
+    background-color: var(--color-primary);
+    color: #202020;
+}
+
+.icon-green {
+    background-color: var(--color-success);
+}
+
+.icon-purple {
+    background-color: #7542A8;
+}
+
+.course-title {
+    font-size: 18px;
+    font-weight: 800;
+    color: #202020;
+    margin-bottom: 8px;
+}
+
+.course-text {
+    font-size: 14px;
+    color: #666666;
+    margin-bottom: 20px;
+    flex-grow: 1;
+}
+
+.course-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+}
+
+.course-level {
+    color: var(--color-success);
+    font-weight: 700;
+}
+
+.course-lessons {
+    color: var(--color-secondary);
+    font-size: 16px;
+    font-weight: 900;
+}
+
+/* BOTÕES DO CARROSSEL */
+
+.carousel-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    border: none;
+
+    background-color: var(--color-primary);
+    color: #202020;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    cursor: pointer;
+    transition: all 0.2s ease;
+    z-index: 2;
+}
+
+.carousel-btn:hover {
+    background-color: var(--color-secondary);
+    color: #FFFFFF;
+}
+
+.carousel-prev {
+    left: -20px;
+}
+
+.carousel-next {
+    right: -20px;
+}
+
+/* =========================================================
+   POR QUE ESCOLHER O ZÉ FOMINHA
+   ========================================================= */
+
+.why {
+    background-color: var(--color-bg-soft);
+    padding: 64px 0;
+}
+
+.why .section-title {
+    margin-bottom: 36px;
+    color: #171717;
+}
+
+.why-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+}
+
+.why-item {
+    display: flex;
+    gap: 16px;
+    padding: 12px 20px;
+    border-left: 1px solid #E7DFC9;
+}
+
+.why-item:first-child {
+    border-left: none;
+    padding-left: 0;
+}
+
+.material-symbols-outlined.why-icon {
+    font-size: 40px;
+    color: var(--color-secondary);
+
+    font-variation-settings:
+        'FILL' 0,
+        'wght' 400,
+        'GRAD' 0,
+        'opsz' 40;
+}
+
+.material-symbols-outlined.why-icon-green {
+    color: var(--color-success);
+}
+
+.why-item h3 {
+    font-size: 15px;
+    font-weight: 800;
+    margin-bottom: 8px;
+}
+
+.why-item p {
+    font-size: 14px;
+    color: #666666;
+}
+
+/* =========================================================
+   CHAMADA FINAL - CTA
+   ========================================================= */
+
+.cta {
+    background: linear-gradient(135deg, #E63924, #B82015);
+    color: #FFFFFF;
+    text-align: center;
+    padding: 64px 24px;
+}
+
+.cta h2 {
+    font-size: 34px;
+    font-weight: 900;
+    margin-bottom: 12px;
+}
+
+.cta p {
+    font-size: 16px;
+    margin-bottom: 28px;
+    color: #FFF1ED;
+}
+
+.cta .btn-hero {
+    background-color: var(--color-primary);
+    color: #202020;
+}
+
+.cta .btn-hero:hover {
+    background-color: #FFD54F;
+}
+
+/* =========================================================
+   FOOTER
+   ========================================================= */
+
+.footer {
+    background-color: var(--color-footer);
+    color: #FFFFFF;
+    padding-top: 52px;
+}
+
+.footer-container {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 32px;
+    padding-bottom: 40px;
+}
+
+.footer .logo-title {
+    color: #FFFFFF;
+}
+
+.footer .logo-subtitle {
+    color: #BBBBBB;
+}
+
+.footer-column h4 {
+    font-size: 15px;
+    font-weight: 800;
+    margin-bottom: 18px;
+}
+
+.footer-column li {
+    margin-bottom: 10px;
+}
+
+.footer-column a {
+    color: #CCCCCC;
+    font-size: 14px;
+    transition: color 0.2s ease;
+}
+
+.footer-column a:hover {
+    color: var(--color-primary);
+}
+
+.social-links {
+    display: flex;
+    gap: 12px;
+}
+
+.social-links a {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+
+    background-color: rgba(255, 255, 255, 0.10);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    transition: all 0.2s ease;
+}
+
+.social-links a:hover {
+    background-color: var(--color-secondary);
+    transform: translateY(-3px);
+}
+
+.social-links i {
+    font-size: 19px;
+    color: #FFFFFF;
+}
+
+.footer-copy {
+    text-align: center;
+    font-size: 13px;
+    color: #AAAAAA;
+    padding: 20px 24px;
+    border-top: 1px solid rgba(255, 255, 255, 0.10);
+}
+
+/* =========================================================
+   MODO ESCURO
+   ========================================================= */
+
+body.escuro {
+    background-color: #121212;
+    color: #f5f5f5;
+}
+
+body.escuro .header,
+body.escuro .main-nav {
+    background-color: #1e1e1e;
+    border-bottom-color: #444;
+}
+
+body.escuro .logo-title,
+body.escuro .hamburguer {
+    color: #f5f5f5;
+}
+
+body.escuro .logo-subtitle {
+    color: #cccccc;
+}
+
+body.escuro .nav-link {
+    color: #dddddd;
+}
+
+body.escuro .nav-link.active {
+    color: #ff6a55;
+}
+
+body.escuro .search-box input {
+    background-color: #2b2b2b;
+    color: #ffffff;
+    border-color: #555;
+}
+
+body.escuro .hero {
+    background: linear-gradient(135deg, #1e1a10 0%, #121212 100%);
+}
+
+body.escuro .hero-title,
+body.escuro .section-header .section-title,
+body.escuro .why .section-title,
+body.escuro .course-title {
+    color: #f5f5f5;
+}
+
+body.escuro .hero-text,
+body.escuro .course-text,
+body.escuro .why-item p {
+    color: #bbbbbb;
+}
+
+body.escuro .btn-hero-outline {
+    color: #f5f5f5;
+}
+
+body.escuro .courses {
+    background-color: #121212;
+}
+
+body.escuro .course-card {
+    background-color: #1e1e1e;
+    border-color: #333;
+}
+
+body.escuro .why {
+    background-color: #181818;
+}
+
+body.escuro .why-item {
+    border-left-color: #333;
+}
+
+/* =========================================================
+   RESPONSIVIDADE - TABLETS
+   ========================================================= */
+
+@media (max-width: 992px) {
+
+    .hero-title {
+        font-size: 38px;
+    }
+
+    .hero-container {
+        gap: 28px;
+    }
+
+    .hero-features {
+        gap: 16px;
+    }
+
+    .why-grid {
+        grid-template-columns: repeat(2, 1fr);
+        row-gap: 28px;
+    }
+
+    .why-item:nth-child(3) {
+        border-left: none;
+        padding-left: 0;
+    }
+
+    .footer-container {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+/* =========================================================
+   RESPONSIVIDADE - CELULARES
+   ========================================================= */
+
+@media (max-width: 768px) {
+
+    .container {
+        padding: 0 18px;
+    }
+
+    /* HEADER */
+
+    .header-container {
+        gap: 12px;
+        padding: 16px;
+    }
+
+    .logo img {
+        width: 50px;
+    }
+
+    .search-box {
+        display: none;
+    }
+
+    .main-nav {
+        display: none;
+        flex-direction: column;
+        align-items: flex-start;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background-color: var(--color-bg);
+        border-bottom: 1px solid var(--color-border);
+        padding: 16px 24px;
+        gap: 16px;
+    }
+
+    .main-nav.active {
+        display: flex;
+    }
+
+    .header-actions {
+        gap: 8px;
+    }
+
+    .btn-primary {
+        padding: 10px 12px;
+        font-size: 12px;
+    }
+
+    .hamburguer {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    /* HERO */
+
+    .hero {
+        padding: 40px 0;
+    }
+
+    .hero-container {
+        flex-direction: column-reverse;
+        gap: 28px;
+    }
+
+    .hero-content,
+    .hero-image {
+        width: 100%;
+    }
+
+    .hero-image img {
+        max-width: 420px;
+    }
+
+    .hero-title {
+        font-size: 34px;
+    }
+
+    .hero-text {
+        font-size: 15px;
+    }
+
+    .hero-buttons {
+        gap: 10px;
+    }
+
+    .btn-hero,
+    .btn-hero-outline {
+        padding: 12px 18px;
+        font-size: 14px;
+    }
+
+    .hero-feature {
+        flex: 1 1 140px;
+    }
+
+    /* CARDÁPIO */
+
+    .courses {
+        padding: 44px 0;
+    }
+
+    .section-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .section-title {
+        font-size: 23px;
+    }
+
+    .course-card {
+        flex-basis: 245px;
+    }
+
+    .carousel-btn {
+        display: none;
+    }
+
+    /* BENEFÍCIOS */
+
+    .why {
+        padding: 44px 0;
+    }
+
+    .why-grid {
+        grid-template-columns: 1fr;
+        gap: 24px;
+    }
+
+    .why-item {
+        border-left: none;
+        padding: 0;
+    }
+
+    /* CHAMADA FINAL */
+
+    .cta {
+        padding: 48px 20px;
+    }
+
+    .cta h2 {
+        font-size: 27px;
+    }
+
+    .cta p {
+        font-size: 14px;
+    }
+
+    /* FOOTER */
+
+    .footer {
+        padding-top: 40px;
+    }
+
+    .footer-container {
+        grid-template-columns: 1fr;
+        gap: 28px;
+    }
+
+    body.escuro .main-nav {
+        background-color: #1e1e1e;
+    }
+}
+
+/* =========================================================
+   TELAS MUITO PEQUENAS
+   ========================================================= */
+
+@media (max-width: 400px) {
+
+    .hero-title {
+        font-size: 29px;
+    }
+
+    .hero-buttons {
+        flex-direction: column;
+    }
+
+    .btn-hero,
+    .btn-hero-outline {
+        width: 100%;
+    }
+
+    .hero-feature {
+        flex-basis: 100%;
+    }
+
+    .course-card {
+        flex-basis: 225px;
+    }
+
+    .section-title {
+        font-size: 21px;
+    }
+}
+
+/* =========================================================
+   CORREÇÕES E AJUSTES FINAIS
+   ========================================================= */
+
+/* PADRONIZAÇÃO GERAL */
+
+html {
+    width: 100%;
+    overflow-x: hidden;
+}
+
+body {
+    min-width: 320px;
+    overflow-x: hidden;
+}
+
+button,
+input {
+    font-family: var(--font-main);
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+    outline: 2px solid var(--color-secondary);
+    outline-offset: 3px;
+}
+
+/* COMPATIBILIDADE COM NOMES ANTIGOS DA LOGO */
+
+.logo-tittle,
+.logo-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--color-text);
+}
+
+.Logo-subtitle,
+.logo-subtitle {
+    font-size: 12px;
+    color: var(--color-text-light);
+}
+
+/* IMAGEM DO CARDÁPIO */
+
+.imagem-cardapio {
+    width: 500px;
+    max-width: 100%;
+    height: auto;
+    object-fit: contain;
+    margin: 20px auto;
+}
+
+/* HEADER */
+
+.header {
+    width: 100%;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+}
+
+.header-container {
+    width: 100%;
+}
+
+.header-actions {
+    flex-shrink: 0;
+}
+
+.main-nav {
+    flex-shrink: 0;
+}
+
+/* BUSCA */
+
+.search-box input {
+    max-width: 100%;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.search-box input:focus {
+    box-shadow: 0 0 0 3px rgba(230, 57, 36, 0.12);
+}
+
+/* BOTÕES */
+
+.btn-primary,
+.btn-hero,
+.btn-hero-outline,
+.carousel-btn {
+    -webkit-tap-highlight-color: transparent;
+}
+
+.btn-primary:active,
+.btn-hero:active,
+.btn-hero-outline:active {
+    transform: scale(0.97);
+}
+
+/* BANNER PRINCIPAL */
+
+.hero {
+    width: 100%;
+}
+
+.hero-container {
+    width: 100%;
+}
+
+.hero-content {
+    min-width: 0;
+}
+
+.hero-image {
+    min-width: 0;
+}
+
+.hero-image img {
+    width: 100%;
+    height: auto;
+    max-height: 430px;
+    object-fit: cover;
+    object-position: center;
+    border-radius: 20px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+}
+
+/* CARDS */
+
+.course-card {
+    min-width: 0;
+}
+
+.course-card img {
+    width: 100%;
+    height: auto;
+    object-fit: cover;
+}
+
+.course-title {
+    line-height: 1.3;
+}
+
+.course-text {
+    line-height: 1.6;
+}
+
+/* CARROSSEL */
+
+.course-list {
+    width: 100%;
+    overscroll-behavior-x: contain;
+}
+
+.carousel-btn {
+    transition: background-color 0.2s ease,
+                color 0.2s ease,
+                transform 0.2s ease;
+}
+
+.carousel-prev:hover,
+.carousel-next:hover {
+    transform: translateY(-50%) scale(1.05);
+}
+
+/* FOOTER */
+
+.footer {
+    width: 100%;
+}
+
+.footer-container {
+    width: 100%;
+}
+
+.social-links a {
+    flex-shrink: 0;
+}
+
+/* MODO ESCURO - COMPLEMENTOS */
+
+body.escuro .logo-tittle,
+body.escuro .logo-title {
+    color: #f5f5f5;
+}
+
+body.escuro .Logo-subtitle,
+body.escuro .logo-subtitle {
+    color: #cccccc;
+}
+
+body.escuro .btn-hero-outline {
+    border-color: #FFC107;
+}
+
+body.escuro .btn-hero-outline:hover {
+    background-color: #333333;
+}
+
+body.escuro .course-info {
+    color: #f5f5f5;
+}
+
+body.escuro .course-lessons {
+    color: #ff806d;
+}
+
+body.escuro .hero-feature small {
+    color: #bbbbbb;
+}
+
+body.escuro .carousel-btn {
+    background-color: #FFC107;
+    color: #202020;
+}
+
+body.escuro .carousel-btn:hover {
+    background-color: #E63924;
+    color: #ffffff;
+}
+
+body.escuro .search-box input::placeholder {
+    color: #bbbbbb;
+}
+
+/* TABLETS */
+
+@media (max-width: 992px) {
+
+    .header-container {
+        gap: 16px;
+    }
+
+    .main-nav {
+        gap: 18px;
+    }
+
+    .header-actions {
+        gap: 10px;
+    }
+
+    .search-box input {
+        width: 170px;
+    }
+
+    .hero-image img {
+        max-height: 360px;
+    }
+
+    .why-item {
+        padding: 12px;
+    }
+}
+
+/* CELULARES */
+
+@media (max-width: 768px) {
+
+    .header {
+        position: sticky;
+        top: 0;
+    }
+
+    .header-container {
+        padding: 12px 16px;
+    }
+
+    .main-nav {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        width: 100%;
+        z-index: 1000;
+    }
+
+    .main-nav.active {
+        display: flex;
+    }
+
+    .header-actions {
+        margin-left: auto;
+    }
+
+    .hero-image img {
+        width: 100%;
+        max-width: 100%;
+        max-height: 300px;
+        border-radius: 16px;
+    }
+
+    .hero-content {
+        text-align: left;
+    }
+
+    .hero-features {
+        justify-content: flex-start;
+    }
+
+    .course-list {
+        padding-bottom: 24px;
+    }
+
+    .course-card {
+        flex: 0 0 245px;
+    }
+
+    .footer-container {
+        padding-left: 18px;
+        padding-right: 18px;
+    }
+}
+
+/* CELULARES PEQUENOS */
+
+@media (max-width: 400px) {
+
+    .header-container {
+        padding: 10px 12px;
+        gap: 8px;
+    }
+
+    .logo {
+        gap: 5px;
+    }
+
+    .logo img {
+        width: 42px;
+    }
+
+    .logo-title,
+    .logo-tittle {
+        font-size: 14px;
+    }
+
+    .logo-subtitle,
+    .Logo-subtitle {
+        font-size: 10px;
+    }
+
+    .btn-primary {
+        padding: 9px 10px;
+        font-size: 11px;
+    }
+
+    .hero-image img {
+        max-height: 240px;
+    }
+
+    .course-card {
+        flex-basis: 225px;
+    }
+}
+
+/* TELAS GRANDES */
+
+@media (min-width: 1400px) {
+
+    .container,
+    .header-container {
+        max-width: 1280px;
+    }
+
+    .hero {
+        padding: 88px 0;
+    }
+
+    .hero-image img {
+        max-width: 560px;
+    }
+}
+
+
+/* =================================
+   SEÇÃO DE RECOMENDAÇÕES
+================================= */
+
+.recomendacoes {
+    width: 100%;
+    padding: 50px 20px;
+    text-align: center;
+    box-sizing: border-box;
+}
+
+.recomendacoes h1 {
+    font-size: 34px;
+    color: #c62828;
+    font-weight: 800;
+    margin-bottom: 12px;
+    letter-spacing: -0.5px;
+}
+
+.recomendacoes p {
+    font-size: 16px;
+    color: #666;
+    margin-bottom: 35px;
+    line-height: 1.6;
+}
+
+/* =================================
+   IMAGEM DO CARDÁPIO
+================================= */
+
+.imagem-cardapio {
+    display: block;
+
+    width: 100%;
+    max-width: 520px;
+    height: 320px;
+
+    margin: 0 auto;
+
+    object-fit: cover;
+    object-position: center;
+
+    border: 6px solid #ffffff;
+    border-radius: 24px;
+
+    box-shadow:
+        0 12px 30px rgba(0, 0, 0, 0.12),
+        0 4px 12px rgba(198, 40, 40, 0.10);
+
+    transition: transform 0.35s ease,
+                box-shadow 0.35s ease;
+}
+
+/* EFEITO AO PASSAR O MOUSE */
+
+.imagem-cardapio:hover {
+    transform: translateY(-6px);
+
+    box-shadow:
+        0 18px 40px rgba(0, 0, 0, 0.18),
+        0 5px 15px rgba(198, 40, 40, 0.15);
+}
+
+/* =================================
+   RESPONSIVIDADE
+================================= */
+
+@media (max-width: 600px) {
+
+    .recomendacoes {
+        padding: 35px 15px;
+    }
+
+    .recomendacoes h1 {
+        font-size: 27px;
+    }
+
+    .recomendacoes p {
+        font-size: 14px;
+        margin-bottom: 25px;
+    }
+
+    .imagem-cardapio {
+        width: 100%;
+        height: 240px;
+        border-width: 4px;
+        border-radius: 18px;
+    }
 }

@@ -1,11 +1,119 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cardápio</title>
+    <title>Cardápio | Zé Fominha</title>
+
+    <style>
+        /* CONFIGURAÇÕES GERAIS */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f8f8f8;
+            color: #333;
+        }
+
+        /* CABEÇALHO */
+        header {
+            background-color: #c62828;
+            color: white;
+            text-align: center;
+            padding: 25px 15px;
+        }
+
+        header h1 {
+            font-size: 28px;
+        }
+
+        /* SEÇÃO DE RECOMENDAÇÕES */
+        .recomendacoes {
+            width: 100%;
+            padding: 45px 20px;
+            text-align: center;
+        }
+
+        .recomendacoes h1 {
+            font-size: 32px;
+            color: #c62828;
+            font-weight: 800;
+            margin-bottom: 12px;
+        }
+
+        .recomendacoes p {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        /* IMAGEM DO CARDÁPIO */
+        .imagem-cardapio {
+            display: block;
+            width: 90%;
+            max-width: 500px;
+            height: 300px;
+            object-fit: cover;
+            margin: 0 auto;
+
+            border: 5px solid #fff;
+            border-radius: 22px;
+
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .imagem-cardapio:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.22);
+        }
+
+        /* RESPONSIVIDADE */
+        @media (max-width: 600px) {
+            .recomendacoes {
+                padding: 30px 15px;
+            }
+
+            .recomendacoes h1 {
+                font-size: 26px;
+            }
+
+            .imagem-cardapio {
+                width: 100%;
+                height: 230px;
+                border-radius: 16px;
+            }
+        }
+    </style>
 </head>
+
 <body>
-    <h1>Página de cardápio</h1>
+
+    <header>
+        <h1>Página de Cardápio</h1>
+    </header>
+
+    <main>
+        <section class="recomendacoes">
+
+            <h1>🍔 Recomendações do dia</h1>
+
+            <p>Confira nossa sugestão especial de hoje!</p>
+
+            <img
+                class="imagem-cardapio"
+                src="./Assets/d485be4c-7fac-41a2-88e5-4ff4cf066d89.png"
+                alt="Hambúrguer recomendado pelo Zé Fominha"
+            >
+
+        </section>
+    </main>
+
 </body>
-</html> 
+</html>

@@ -15,15 +15,23 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- Ativa a responsividade em dispositivos móveis -->
 
-    <title>Zé Fominha</title>
+    <title>Zé Fominha | Delivery</title>
     <!-- Título exibido na aba do navegador -->
 
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="./style.css">
     <!-- Conecta o arquivo de estilos (CSS) -->
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- Otimiza a conexão com o Google Fonts -->
+
+    <!-- Fonte Inter -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Fonte de ícones Material Symbols -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined">
+
+    <!-- Font Awesome: ícones de redes sociais -->
 
 </head>
 
@@ -49,7 +57,7 @@
 
             </a>
 
-            <nav class="main-nav">
+            <nav class="main-nav" id="main-nav">
                 <!-- Tag semântica para o menu de navegação -->
 
                 <a href="./index.html" class="nav-link active">Início</a>
@@ -58,593 +66,390 @@
                 <a href="./cardapio.html" class="nav-link">Cardápio</a>
                 <a href="./Sobre.html" class="nav-link">Sobre</a>
                 <a href="./Carrinho.html" class="nav-link">Carrinho</a>
+                <a href="./cadastro.html" class="nav-link nav-link-mobile">Cadastrar conta</a>
+                <a href="./entrar.html" class="nav-link nav-link-mobile">Acessar conta</a>
 
             </nav>
 
             <div class="header-actions">
                 <!-- Agrupa os botões de busca e botão CTA -->
 
-                <div class="search-box">
-                    <input type="text" placeholder="Buscar" aria-label="Buscar">
-                    <!-- Input: campo de entrada | placeholder some assim que o usuário digita -->
+                <form class="search-box" id="search-form" role="search">
+                    <input type="search" id="search-query" name="q" placeholder="Buscar no cardápio" aria-label="Buscar no cardápio">
+                    <button class="search-submit" type="submit" aria-label="Pesquisar">
+                        <span class="material-symbols-outlined" aria-hidden="true">search</span>
+                    </button>
+                </form>
 
-                    <img class="search-icon" src="./Assets/icons8-pesquisar.svg" alt="" width="20">
-                    <!-- Ícone vetorial da lupa -->
-
-                </div>
-
-                <button type="button" class="btn-primary">Cadastrar conta</button>
-                <!-- Botão para ações de página -->
-
-                <button type="button" class="btn-primary">Acessar conta</button>
-                <!-- Botão para ações de página -->
-
-                <button type="button" class="hamburguer" id="btn-menu">☰ Menu</button>
-
-                <button type="button" id="btn-tema" class="btn-primary">🌙 Modo escuro</button>
+                <a href="./cadastro.html" class="btn-primary">Cadastrar conta</a>
+                <a href="./entrar.html" class="btn-primary">Acessar conta</a>
+                <a href="./Carrinho.html" class="header-cart" aria-label="Abrir carrinho">
+                    <span class="material-symbols-outlined" aria-hidden="true">shopping_cart</span>
+                    <span>Carrinho</span>
+                    <span class="cart-count" id="cart-count" aria-live="polite">0</span>
+                </a>
+                <button type="button" id="btn-tema" class="btn-primary" aria-pressed="false" aria-label="Ativar modo escuro" title="Ativar modo escuro">🌙</button>
+                <button type="button" class="hamburguer" id="btn-menu" aria-expanded="false" aria-controls="main-nav" aria-label="Abrir menu">☰</button>
 
             </div>
         </div>
     </header>
 
-    
-    <script src="js/script.js"></script>
-</body>
-</html>
 
+    <!-- ---------------- SEÇÃO HERO ----------------
+         "Hero" é a primeira seção grande do site,
+         que apresenta a proposta principal da página. -->
 
-<!-- ATUALIZAÇÃO -->
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <main>
+        <!-- Tag semântica: o conteúdo PRINCIPAL da página -->
 
-    <title>Zé Fominha | Delivery</title>
+        <section class="hero">
+            <!-- section: agrupa um bloco de conteúdo sobre o mesmo assunto -->
 
-    <!-- Fonte de ícones Material Symbols -->
-    <link rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined">
+            <div class="container hero-container">
+                <!-- Container que centraliza e organiza o conteúdo da seção -->
 
-    <!-- Font Awesome -->
-    <link rel="stylesheet"
-        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+                <!-- Lado esquerdo: textos e botões -->
+                <div class="hero-content">
 
-    <!-- CSS do projeto -->
-    <link rel="stylesheet" href="./css/style.css">
-</head>
+                    <h1 class="hero-title">
+                        <!-- h1: o título mais importante da página -->
+                        Bateu a fome?
+                        <span class="text-highlight">Chama o Zé Fominha!</span>
+                        <!-- span usado para destacar parte do título -->
+                    </h1>
 
-<body>
+                    <p class="hero-text">
+                        Hambúrgueres suculentos, porções deliciosas e
+                        aquele lanche especial que você merece.
+                        Peça agora e receba no conforto da sua casa!
+                    </p>
 
-<main>
+                    <div class="hero-buttons">
+                        <!-- Links com aparência de botão -->
 
-    <!-- ================= HERO ================= -->
-    <section class="hero">
-        <div class="container hero-container">
+                        <a href="./cardapio.html" class="btn-hero">
+                            Fazer meu pedido
+                            <!-- Ícone: seta para a direita -->
+                            <span class="material-symbols-outlined icon-sm" aria-hidden="true">arrow_forward</span>
+                        </a>
 
-            <div class="hero-content">
+                        <a href="./cardapio.html" class="btn-hero-outline">Ver cardápio</a>
 
-                <h1 class="hero-title">
-                    Bateu a fome?
-                    <span class="text-highlight">
-                        Chama o Zé Fominha!
-                    </span>
-                </h1>
+                    </div>
 
-                <p class="hero-text">
-                    Hambúrgueres suculentos, porções deliciosas e
-                    aquele lanche especial que você merece.
-                    Peça agora e receba no conforto da sua casa!
-                </p>
+                    <!-- Lista de vantagens -->
+                    <ul class="hero-features">
+                        <!-- ul: lista sem números | li: cada item -->
 
-                <div class="hero-buttons">
+                        <li class="hero-feature">
+                            <span class="feature-icon">
+                                <!-- Ícone: delivery -->
+                                <span class="material-symbols-outlined" aria-hidden="true">delivery_dining</span>
+                            </span>
+                            <div>
+                                <strong>Delivery rápido</strong>
+                                <small>Receba em casa</small>
+                            </div>
+                        </li>
 
-                    <a href="./cardapio.html" class="btn-hero">
-                        Fazer meu pedido
-                        <span class="material-symbols-outlined icon-sm"
-                            aria-hidden="true">arrow_forward</span>
-                    </a>
+                        <li class="hero-feature">
+                            <span class="feature-icon feature-icon-green">
+                                <!-- Ícone: restaurante -->
+                                <span class="material-symbols-outlined" aria-hidden="true">restaurant</span>
+                            </span>
+                            <div>
+                                <strong>Sabor incrível</strong>
+                                <small>Feito com carinho</small>
+                            </div>
+                        </li>
 
-                    <a href="#destaques" class="btn-hero-outline">
-                        Ver cardápio
-                    </a>
+                        <li class="hero-feature">
+                            <span class="feature-icon">
+                                <!-- Ícone: pagamentos -->
+                                <span class="material-symbols-outlined" aria-hidden="true">payments</span>
+                            </span>
+                            <div>
+                                <strong>Preço justo</strong>
+                                <small>Qualidade e economia</small>
+                            </div>
+                        </li>
 
+                    </ul>
                 </div>
 
-                <!-- Vantagens -->
-                <ul class="hero-features">
+                <!-- Lado direito: imagem ilustrativa -->
+                <div class="hero-image">
+                    <img src="./Assets/10154ccf-c654-463b-83f0-b17955331cc9.jpg" alt="Imagem ilustrativa do Zé Fominha">
+                </div>
+            </div>
+        </section>
 
-                    <li class="hero-feature">
-                        <span class="feature-icon">
-                            <span class="material-symbols-outlined"
-                                aria-hidden="true">delivery_dining</span>
-                        </span>
+
+        <!-- ---------------- PRODUTOS EM DESTAQUE ---------------- -->
+        <section class="courses" id="destaques">
+            <div class="container">
+
+                <!-- Título à esquerda e link à direita -->
+                <div class="section-header">
+                    <h2 class="section-title">Os queridinhos do Zé</h2>
+                    <!-- h2: título de cada seção -->
+
+                    <a href="./cardapio.html" class="link-arrow">
+                        Ver cardápio completo
+                        <span class="material-symbols-outlined icon-sm" aria-hidden="true">arrow_forward</span>
+                    </a>
+                </div>
+
+                <!-- Carrossel: lista de cards + botões de seta -->
+                <div class="carousel">
+
+                    <div class="course-list" id="course-list">
+
+                        <!-- CARD 1 -->
+                        <article class="course-card">
+                            <!-- article: conteúdo que faz sentido sozinho, como um card -->
+
+                            <div class="course-icon icon-orange">
+                                <!-- Ícone: hambúrguer -->
+                                <span class="material-symbols-outlined" aria-hidden="true">lunch_dining</span>
+                            </div>
+
+                            <h3 class="course-title">X-Burguer</h3>
+                            <p class="course-text">Pão macio, hambúrguer artesanal, queijo, alface, tomate e molho especial.</p>
+
+                            <div class="course-info">
+                                <span class="course-level">Mais vendido</span>
+                                <span class="course-lessons">R$ 22,90</span>
+                            </div>
+                        </article>
+
+
+                        <!-- CARD 2 -->
+                        <article class="course-card">
+                            <div class="course-icon icon-yellow">
+                                <!-- Ícone: fast food -->
+                                <span class="material-symbols-outlined" aria-hidden="true">fastfood</span>
+                            </div>
+
+                            <h3 class="course-title">X-Bacon</h3>
+                            <p class="course-text">Hambúrguer artesanal, queijo derretido, bacon crocante e molho especial.</p>
+
+                            <div class="course-info">
+                                <span class="course-level">Especial do Zé</span>
+                                <span class="course-lessons">R$ 27,90</span>
+                            </div>
+                        </article>
+
+
+                        <!-- CARD 3 -->
+                        <article class="course-card">
+                            <div class="course-icon icon-green">
+                                <!-- Ícone: acompanhamento -->
+                                <span class="material-symbols-outlined" aria-hidden="true">tapas</span>
+                            </div>
+
+                            <h3 class="course-title">Batata Frita</h3>
+                            <p class="course-text">Batatas crocantes por fora e macias por dentro. Uma delícia!</p>
+
+                            <div class="course-info">
+                                <span class="course-level">Acompanhamento</span>
+                                <span class="course-lessons">R$ 15,00</span>
+                            </div>
+                        </article>
+
+
+                        <!-- CARD 4 -->
+                        <article class="course-card">
+                            <div class="course-icon icon-blue">
+                                <!-- Ícone: pizza -->
+                                <span class="material-symbols-outlined" aria-hidden="true">local_pizza</span>
+                            </div>
+
+                            <h3 class="course-title">Pizza Especial</h3>
+                            <p class="course-text">Massa saborosa, muito queijo e ingredientes selecionados.</p>
+
+                            <div class="course-info">
+                                <span class="course-level">Favorito</span>
+                                <span class="course-lessons">R$ 39,90</span>
+                            </div>
+                        </article>
+
+
+                        <!-- CARD 5 -->
+                        <article class="course-card">
+                            <div class="course-icon icon-purple">
+                                <!-- Ícone: bebida -->
+                                <span class="material-symbols-outlined" aria-hidden="true">local_cafe</span>
+                            </div>
+
+                            <h3 class="course-title">Milk-shake</h3>
+                            <p class="course-text">Milk-shake cremoso e geladinho, perfeito para acompanhar seu lanche.</p>
+
+                            <div class="course-info">
+                                <span class="course-level">Bebida especial</span>
+                                <span class="course-lessons">R$ 14,90</span>
+                            </div>
+                        </article>
+
+
+                        <!-- CARD 6 -->
+                        <article class="course-card">
+                            <div class="course-icon icon-orange">
+                                <!-- Ícone: refrigerante -->
+                                <span class="material-symbols-outlined" aria-hidden="true">local_drink</span>
+                            </div>
+
+                            <h3 class="course-title">Refrigerante</h3>
+                            <p class="course-text">Bebida gelada para deixar seu pedido ainda mais completo.</p>
+
+                            <div class="course-info">
+                                <span class="course-level">Bebida</span>
+                                <span class="course-lessons">R$ 7,00</span>
+                            </div>
+                        </article>
+
+                    </div>
+
+                    <!-- Botão de seta para VOLTAR (esquerda) -->
+                    <button type="button" class="carousel-btn carousel-prev" id="btn-prev" aria-label="Produtos anteriores">
+                        <span class="material-symbols-outlined" aria-hidden="true">chevron_left</span>
+                    </button>
+
+                    <!-- Botão de seta usado pelo JavaScript para rolar os cards -->
+                    <button type="button" class="carousel-btn carousel-next" id="btn-next" aria-label="Próximos produtos">
+                        <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
+                    </button>
+
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ---------------- POR QUE ESCOLHER O ZÉ ---------------- -->
+        <section class="why" id="por-que">
+            <div class="container">
+                <h2 class="section-title">Por que escolher o Zé Fominha?</h2>
+
+                <div class="why-grid">
+
+                    <div class="why-item">
+                        <!-- Ícone: delivery -->
+                        <span class="material-symbols-outlined why-icon" aria-hidden="true">delivery_dining</span>
                         <div>
-                            <strong>Delivery rápido</strong>
-                            <small>Receba em casa</small>
+                            <h3>Entrega rápida</h3>
+                            <p>Seu pedido chega até você com praticidade e todo cuidado.</p>
                         </div>
-                    </li>
+                    </div>
 
-                    <li class="hero-feature">
-                        <span class="feature-icon feature-icon-green">
-                            <span class="material-symbols-outlined"
-                                aria-hidden="true">restaurant</span>
-                        </span>
+                    <div class="why-item">
+                        <!-- Ícone: restaurante -->
+                        <span class="material-symbols-outlined why-icon why-icon-green" aria-hidden="true">restaurant</span>
                         <div>
-                            <strong>Sabor incrível</strong>
-                            <small>Feito com carinho</small>
+                            <h3>Ingredientes de qualidade</h3>
+                            <p>Produtos selecionados para proporcionar uma experiência deliciosa.</p>
                         </div>
-                    </li>
+                    </div>
 
-                    <li class="hero-feature">
-                        <span class="feature-icon">
-                            <span class="material-symbols-outlined"
-                                aria-hidden="true">payments</span>
-                        </span>
+                    <div class="why-item">
+                        <!-- Ícone: coração -->
+                        <span class="material-symbols-outlined why-icon" aria-hidden="true">favorite</span>
                         <div>
-                            <strong>Preço justo</strong>
-                            <small>Qualidade e economia</small>
+                            <h3>Feito com carinho</h3>
+                            <p>Cada pedido preparado pensando na sua satisfação.</p>
                         </div>
-                    </li>
+                    </div>
 
+                    <div class="why-item">
+                        <!-- Ícone: sacola de compras -->
+                        <span class="material-symbols-outlined why-icon why-icon-green" aria-hidden="true">shopping_bag</span>
+                        <div>
+                            <h3>Pedido fácil</h3>
+                            <p>Escolha seus produtos e faça seu pedido de maneira simples e rápida.</p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ---------------- CHAMADA FINAL ---------------- -->
+        <section class="cta">
+            <!-- Seção que incentiva o visitante a realizar um pedido -->
+
+            <div class="container">
+
+                <h2>A fome não espera!</h2>
+
+                <p>Não fique só na vontade. Peça agora no Zé Fominha!</p>
+
+                <a href="./cardapio.html" class="btn-hero">
+                    Quero pedir agora
+                    <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+                </a>
+
+            </div>
+        </section>
+
+    </main>
+
+
+    <!-- ---------------- FOOTER (rodapé) ---------------- -->
+    <footer class="footer">
+        <div class="container footer-container">
+
+            <!-- Coluna 1: logo -->
+            <div class="footer-brand">
+                <a href="./index.html" class="logo">
+                    <img src="./Assets/10154ccf-c654-463b-83f0-b17955331cc9.jpg" alt="Logo Zé Fominha">
+                    <span class="logo-text">
+                        <span class="logo-title">Zé Fominha</span>
+                        <span class="logo-subtitle">Matando sua fome!</span>
+                    </span>
+                </a>
+            </div>
+
+            <!-- Coluna 2: navegação -->
+            <div class="footer-column">
+                <h4>Navegação</h4>
+                <ul>
+                    <li><a href="./index.html">Início</a></li>
+                    <li><a href="./cardapio.html">Cardápio</a></li>
+                    <li><a href="#destaques">Mais pedidos</a></li>
+                    <li><a href="./Sobre.html">Sobre</a></li>
                 </ul>
-
             </div>
 
-            <!-- Imagem principal -->
-            <div class="hero-image">
-                <img src="./Assets/10154ccf-c654-463b-83f0-b17955331cc9.jpg"
-                    alt="Hambúrguer artesanal com batatas fritas">
+            <!-- Coluna 3: links úteis -->
+            <div class="footer-column">
+                <h4>Atendimento</h4>
+                <ul>
+                    <li><a href="./cardapio.html">Fazer pedido</a></li>
+                    <li><a href="./Carrinho.html">Revisar meu pedido</a></li>
+                    <li><a href="./Sobre.html#atendimento">Sobre o atendimento</a></li>
+                </ul>
             </div>
 
-        </div>
-    </section>
-
-
-    <!-- ================= MAIS PEDIDOS ================= -->
-    <section class="courses" id="destaques">
-
-        <div class="container">
-
-            <div class="section-header">
-
-                <h2 class="section-title">
-                    Os queridinhos do Zé
-                </h2>
-
-                <a href="./cardapio.html" class="link-arrow">
-                    Ver cardápio completo
-                    <span class="material-symbols-outlined icon-sm"
-                        aria-hidden="true">arrow_forward</span>
-                </a>
-
-            </div>
-
-            <div class="carousel">
-
-                <div class="course-list" id="course-list">
-
-                    <!-- PRODUTO 1 -->
-                    <article class="course-card">
-
-                        <div class="course-icon icon-orange">
-                            <span class="material-symbols-outlined"
-                                aria-hidden="true">lunch_dining</span>
-                        </div>
-
-                        <h3 class="course-title">
-                            X-Burguer
-                        </h3>
-
-                        <p class="course-text">
-                            Pão macio, hambúrguer artesanal, queijo,
-                            alface, tomate e molho especial.
-                        </p>
-
-                        <div class="course-info">
-                            <span class="course-level">
-                                Mais vendido
-                            </span>
-                            <span class="course-lessons">
-                                R$ 22,90
-                            </span>
-                        </div>
-
-                    </article>
-
-
-                    <!-- PRODUTO 2 -->
-                    <article class="course-card">
-
-                        <div class="course-icon icon-yellow">
-                            <span class="material-symbols-outlined"
-                                aria-hidden="true">fastfood</span>
-                        </div>
-
-                        <h3 class="course-title">
-                            X-Bacon
-                        </h3>
-
-                        <p class="course-text">
-                            Hambúrguer artesanal, queijo derretido,
-                            bacon crocante e molho especial.
-                        </p>
-
-                        <div class="course-info">
-                            <span class="course-level">
-                                Especial do Zé
-                            </span>
-                            <span class="course-lessons">
-                                R$ 27,90
-                            </span>
-                        </div>
-
-                    </article>
-
-
-                    <!-- PRODUTO 3 -->
-                    <article class="course-card">
-
-                        <div class="course-icon icon-green">
-                            <span class="material-symbols-outlined"
-                                aria-hidden="true">tapas</span>
-                        </div>
-
-                        <h3 class="course-title">
-                            Batata Frita
-                        </h3>
-
-                        <p class="course-text">
-                            Batatas crocantes por fora e macias
-                            por dentro. Uma delícia!
-                        </p>
-
-                        <div class="course-info">
-                            <span class="course-level">
-                                Acompanhamento
-                            </span>
-                            <span class="course-lessons">
-                                R$ 15,00
-                            </span>
-                        </div>
-
-                    </article>
-
-
-                    <!-- PRODUTO 4 -->
-                    <article class="course-card">
-
-                        <div class="course-icon icon-blue">
-                            <span class="material-symbols-outlined"
-                                aria-hidden="true">local_pizza</span>
-                        </div>
-
-                        <h3 class="course-title">
-                            Pizza Especial
-                        </h3>
-
-                        <p class="course-text">
-                            Massa saborosa, muito queijo e
-                            ingredientes selecionados.
-                        </p>
-
-                        <div class="course-info">
-                            <span class="course-level">
-                                Favorito
-                            </span>
-                            <span class="course-lessons">
-                                R$ 39,90
-                            </span>
-                        </div>
-
-                    </article>
-
-
-                    <!-- PRODUTO 5 -->
-                    <article class="course-card">
-
-                        <div class="course-icon icon-purple">
-                            <span class="material-symbols-outlined"
-                                aria-hidden="true">local_cafe</span>
-                        </div>
-
-                        <h3 class="course-title">
-                            Milk-shake
-                        </h3>
-
-                        <p class="course-text">
-                            Milk-shake cremoso e geladinho,
-                            perfeito para acompanhar seu lanche.
-                        </p>
-
-                        <div class="course-info">
-                            <span class="course-level">
-                                Bebida especial
-                            </span>
-                            <span class="course-lessons">
-                                R$ 14,90
-                            </span>
-                        </div>
-
-                    </article>
-
-
-                    <!-- PRODUTO 6 -->
-                    <article class="course-card">
-
-                        <div class="course-icon icon-orange">
-                            <span class="material-symbols-outlined"
-                                aria-hidden="true">local_drink</span>
-                        </div>
-
-                        <h3 class="course-title">
-                            Refrigerante
-                        </h3>
-
-                        <p class="course-text">
-                            Bebida gelada para deixar seu pedido
-                            ainda mais completo.
-                        </p>
-
-                        <div class="course-info">
-                            <span class="course-level">
-                                Bebida
-                            </span>
-                            <span class="course-lessons">
-                                R$ 7,00
-                            </span>
-                        </div>
-
-                    </article>
-
-                </div>
-
-
-                <!-- Botões do carrossel -->
-                <button class="carousel-btn carousel-prev"
-                    id="btn-prev"
-                    aria-label="Produtos anteriores">
-
-                    <span class="material-symbols-outlined"
-                        aria-hidden="true">chevron_left</span>
-
-                </button>
-
-                <button class="carousel-btn carousel-next"
-                    id="btn-next"
-                    aria-label="Próximos produtos">
-
-                    <span class="material-symbols-outlined"
-                        aria-hidden="true">chevron_right</span>
-
-                </button>
-
+            <!-- Coluna 4: redes sociais
+                 Ícones do Font Awesome. Funciona igual ao Material Symbols,
+                 mas aqui o ícone é escolhido pela CLASSE:
+                   fa-brands = coleção de marcas
+                   fa-instagram = qual ícone mostrar -->
+            <div class="footer-column">
+                <h4>Atendimento</h4>
+                <p>Consulte o cardápio e monte seu carrinho. A confirmação de pedidos depende da integração com um serviço de delivery.</p>
             </div>
         </div>
-    </section>
 
-
-    <!-- ================= POR QUE PEDIR AQUI ================= -->
-    <section class="why" id="por-que">
-
-        <div class="container">
-
-            <h2 class="section-title">
-                Por que escolher o Zé Fominha?
-            </h2>
-
-            <div class="why-grid">
-
-                <div class="why-item">
-
-                    <span class="material-symbols-outlined why-icon"
-                        aria-hidden="true">delivery_dining</span>
-
-                    <div>
-                        <h3>Entrega rápida</h3>
-                        <p>
-                            Seu pedido chega até você com praticidade
-                            e todo cuidado.
-                        </p>
-                    </div>
-
-                </div>
-
-
-                <div class="why-item">
-
-                    <span class="material-symbols-outlined why-icon why-icon-green"
-                        aria-hidden="true">restaurant</span>
-
-                    <div>
-                        <h3>Ingredientes de qualidade</h3>
-                        <p>
-                            Produtos selecionados para proporcionar
-                            uma experiência deliciosa.
-                        </p>
-                    </div>
-
-                </div>
-
-
-                <div class="why-item">
-
-                    <span class="material-symbols-outlined why-icon"
-                        aria-hidden="true">favorite</span>
-
-                    <div>
-                        <h3>Feito com carinho</h3>
-                        <p>
-                            Cada pedido preparado pensando
-                            na sua satisfação.
-                        </p>
-                    </div>
-
-                </div>
-
-
-                <div class="why-item">
-
-                    <span class="material-symbols-outlined why-icon why-icon-green"
-                        aria-hidden="true">shopping_bag</span>
-
-                    <div>
-                        <h3>Pedido fácil</h3>
-                        <p>
-                            Escolha seus produtos e faça seu pedido
-                            de maneira simples e rápida.
-                        </p>
-                    </div>
-
-                </div>
-
-            </div>
-        </div>
-    </section>
-
-
-    <!-- ================= CHAMADA FINAL ================= -->
-    <section class="cta">
-
-        <div class="container">
-
-            <h2>
-                A fome não espera!
-            </h2>
-
-            <p>
-                Não fique só na vontade. Peça agora no Zé Fominha!
-            </p>
-
-            <a href="./cardapio.html" class="btn-hero">
-                Quero pedir agora
-                <span class="material-symbols-outlined"
-                    aria-hidden="true">arrow_forward</span>
-            </a>
-
-        </div>
-
-    </section>
-
-</main>
-
-
-<!-- ================= FOOTER ================= -->
-<footer class="footer">
-
-    <div class="container footer-container">
-
-        <!-- LOGO -->
-        <div class="footer-brand">
-
-            <a href="index.html" class="logo">
-
-                <img src="./Assets/10154ccf-c654-463b-83f0-b17955331cc9.jpg"
-                    alt="Logo Zé Fominha">
-
-                <span class="logo-text">
-
-                    <span class="logo-title">
-                        Zé Fominha
-                    </span>
-
-                    <span class="logo-subtitle">
-                        Matando sua fome!
-                    </span>
-
-                </span>
-
-            </a>
-
-        </div>
-
-
-        <!-- NAVEGAÇÃO -->
-        <div class="footer-column">
-
-            <h4>Navegação</h4>
-
-            <ul>
-                <li><a href="index.html">Início</a></li>
-                <li><a href="./cardapio.html">Cardápio</a></li>
-                <li><a href="#destaques">Mais pedidos</a></li>
-                <li><a href="#por-que">Sobre nós</a></li>
-            </ul>
-
-        </div>
-
-
-        <!-- LINKS ÚTEIS -->
-        <div class="footer-column">
-
-            <h4>Atendimento</h4>
-
-            <ul>
-                <li><a href="./cardapio.html">Fazer pedido</a></li>
-                <li><a href="#">Horários de funcionamento</a></li>
-                <li><a href="#">Área de entrega</a></li>
-                <li><a href="#">Formas de pagamento</a></li>
-            </ul>
-
-        </div>
-
-
-        <!-- REDES SOCIAIS -->
-        <div class="footer-column">
-
-            <h4>Redes sociais</h4>
-
-            <div class="social-links">
-
-                <a href="https://instagram.com"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="Instagram">
-
-                    <i class="fa-brands fa-instagram"
-                        aria-hidden="true"></i>
-
-                </a>
-
-                <a href="https://facebook.com"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="Facebook">
-
-                    <i class="fa-brands fa-facebook"
-                        aria-hidden="true"></i>
-
-                </a>
-
-                <a href="https://wa.me/5500000000000"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="WhatsApp">
-
-                    <i class="fa-brands fa-whatsapp"
-                        aria-hidden="true"></i>
-
-                </a>
-
-            </div>
-
-        </div>
-
-    </div>
-
-
-    <!-- COPYRIGHT -->
-    <p class="footer-copy">
-
-        &copy; <span id="ano"></span>
-        Zé Fominha. Todos os direitos reservados.
-
-    </p>
-
-</footer>
-
-
-<script src="./js/script.js"></script>
+        <p class="footer-copy">
+            &copy; <span id="ano"></span> Zé Fominha. Todos os direitos reservados.
+            <!-- &copy; vira o símbolo © | o ano é preenchido pelo JavaScript -->
+        </p>
+    </footer>
+
+    <script src="./js/script.js"></script>
+    <!-- Conecta o arquivo JavaScript responsável pelas interações da página -->
 
 </body>
 </html>

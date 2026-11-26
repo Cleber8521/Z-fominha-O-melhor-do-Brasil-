@@ -3,10 +3,92 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>sobre</title>
+    <meta name="description" content="Conheça o projeto de delivery Zé Fominha.">
+    <title>Sobre | Zé Fominha</title>
+    <link rel="stylesheet" href="./style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined">
 </head>
 <body>
-    <h1>Página de sobre</h1>
-    <!-- Ao clicar aparece uma nova página escrito "Página de Sobre" -->
+    <header class="header">
+        <div class="header-container">
+            <a href="./index.html" class="logo">
+                <img src="./Assets/10154ccf-c654-463b-83f0-b17955331cc9.jpg" alt="Logo do Zé Fominha">
+                <span class="logo-text"><span class="logo-title">Zé Fominha</span><span class="logo-subtitle">O melhor delivery</span></span>
+            </a>
+            <nav class="main-nav" id="main-nav" aria-label="Navegação principal">
+                <a href="./index.html" class="nav-link">Início</a>
+                <a href="./cardapio.html" class="nav-link">Cardápio</a>
+                <a href="./Sobre.html" class="nav-link active" aria-current="page">Sobre</a>
+                <a href="./Carrinho.html" class="nav-link">Carrinho</a>
+                <a href="./cadastro.html" class="nav-link nav-link-mobile">Cadastrar conta</a>
+                <a href="./entrar.html" class="nav-link nav-link-mobile">Acessar conta</a>
+            </nav>
+            <div class="header-actions">
+                <form class="search-box" id="search-form" role="search">
+                    <input type="search" id="search-query" name="q" placeholder="Buscar no cardápio" aria-label="Buscar no cardápio">
+                    <button class="search-submit" type="submit" aria-label="Pesquisar"><span class="material-symbols-outlined" aria-hidden="true">search</span></button>
+                </form>
+                <a href="./cadastro.html" class="btn-primary">Cadastrar conta</a>
+                <a href="./entrar.html" class="btn-primary">Acessar conta</a>
+                <a href="./Carrinho.html" class="header-cart" aria-label="Abrir carrinho">
+                    <span class="material-symbols-outlined" aria-hidden="true">shopping_cart</span>
+                    <span>Carrinho</span><span class="cart-count" id="cart-count" aria-live="polite">0</span>
+                </a>
+                <button type="button" id="btn-tema" class="btn-primary" aria-pressed="false" aria-label="Ativar modo escuro" title="Ativar modo escuro">🌙</button>
+                <button type="button" class="hamburguer" id="btn-menu" aria-expanded="false" aria-controls="main-nav" aria-label="Abrir menu">☰</button>
+            </div>
+        </div>
+    </header>
+    <main>
+        <section class="page-hero">
+            <div class="container">
+                <span class="page-tag">Sobre nós</span>
+                <h1 class="page-title">O sabor do Zé Fominha</h1>
+                <p class="page-text">Um projeto de delivery com lanches, porções e bebidas para matar a fome.</p>
+            </div>
+        </section>
+        <section class="about-section">
+            <div class="container about-panel">
+                <div>
+                    <h2 class="section-title">Comida boa, pedido simples</h2>
+                    <p>O Zé Fominha reúne um cardápio de lanches e acompanhamentos em uma experiência simples: escolha os itens, ajuste as quantidades e confira o total antes de continuar.</p>
+                    <p>Os produtos e preços exibidos foram organizados a partir dos recursos que já estavam neste projeto. O carrinho funciona localmente neste navegador, sem confirmar nem enviar pedidos.</p>
+                    <a class="btn-hero" href="./cardapio.html">Conhecer o cardápio</a>
+                </div>
+                <img src="./Assets/d485be4c-7fac-41a2-88e5-4ff4cf066d89.png" alt="Ilustração do cardápio do Zé Fominha" loading="lazy">
+            </div>
+        </section>
+        <section class="why" id="atendimento">
+            <div class="container">
+                <h2 class="section-title">Sobre o atendimento</h2>
+                <p class="about-note">Este site ainda não está conectado a uma cozinha, serviço de entrega, sistema de pagamento ou canal de atendimento. Use o carrinho apenas para testar a navegação; nenhum pedido é enviado ou confirmado.</p>
+            </div>
+        </section>
+    </main>
+    <footer class="footer">
+        <div class="container footer-container">
+            <div class="footer-brand">
+                <a href="./index.html" class="logo">
+                    <img src="./Assets/10154ccf-c654-463b-83f0-b17955331cc9.jpg" alt="Logo do Zé Fominha">
+                    <span class="logo-text"><span class="logo-title">Zé Fominha</span><span class="logo-subtitle">Matando sua fome!</span></span>
+                </a>
+            </div>
+            <div class="footer-column"><h4>Navegação</h4><ul>
+                <li><a href="./index.html">Início</a></li><li><a href="./cardapio.html">Cardápio</a></li>
+                <li><a href="./Sobre.html">Sobre</a></li><li><a href="./Carrinho.html">Carrinho</a></li>
+            </ul></div>
+            <div class="footer-column"><h4>Sua conta</h4><ul>
+                <li><a href="./cadastro.html">Cadastrar conta</a></li><li><a href="./entrar.html">Acessar conta</a></li>
+            </ul></div>
+            <div class="footer-column"><h4>Seu pedido</h4><ul>
+                <li><a href="./Carrinho.html">Revisar carrinho</a></li><li><a href="./Sobre.html#atendimento">Limites do serviço</a></li>
+            </ul></div>
+        </div>
+        <p class="footer-copy">&copy; <span id="ano"></span> Zé Fominha. Todos os direitos reservados.</p>
+    </footer>
+    <script src="./js/script.js"></script>
 </body>
-</html> 
+</html>

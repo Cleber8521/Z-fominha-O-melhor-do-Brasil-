@@ -1,119 +1,93 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Confira os lanches, porções e bebidas do cardápio do Zé Fominha.">
     <title>Cardápio | Zé Fominha</title>
-
-    <style>
-        /* CONFIGURAÇÕES GERAIS */
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: Arial, sans-serif;
-            background-color: #f8f8f8;
-            color: #333;
-        }
-
-        /* CABEÇALHO */
-        header {
-            background-color: #c62828;
-            color: white;
-            text-align: center;
-            padding: 25px 15px;
-        }
-
-        header h1 {
-            font-size: 28px;
-        }
-
-        /* SEÇÃO DE RECOMENDAÇÕES */
-        .recomendacoes {
-            width: 100%;
-            padding: 45px 20px;
-            text-align: center;
-        }
-
-        .recomendacoes h1 {
-            font-size: 32px;
-            color: #c62828;
-            font-weight: 800;
-            margin-bottom: 12px;
-        }
-
-        .recomendacoes p {
-            font-size: 16px;
-            color: #666;
-            margin-bottom: 30px;
-        }
-
-        /* IMAGEM DO CARDÁPIO */
-        .imagem-cardapio {
-            display: block;
-            width: 90%;
-            max-width: 500px;
-            height: 300px;
-            object-fit: cover;
-            margin: 0 auto;
-
-            border: 5px solid #fff;
-            border-radius: 22px;
-
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
-
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-        }
-
-        .imagem-cardapio:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.22);
-        }
-
-        /* RESPONSIVIDADE */
-        @media (max-width: 600px) {
-            .recomendacoes {
-                padding: 30px 15px;
-            }
-
-            .recomendacoes h1 {
-                font-size: 26px;
-            }
-
-            .imagem-cardapio {
-                width: 100%;
-                height: 230px;
-                border-radius: 16px;
-            }
-        }
-    </style>
+    <link rel="stylesheet" href="./style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined">
 </head>
-
 <body>
-
-    <header>
-        <h1>Página de Cardápio</h1>
+    <header class="header">
+        <div class="header-container">
+            <a href="./index.html" class="logo">
+                <img src="./Assets/10154ccf-c654-463b-83f0-b17955331cc9.jpg" alt="Logo do Zé Fominha">
+                <span class="logo-text"><span class="logo-title">Zé Fominha</span><span class="logo-subtitle">O melhor delivery</span></span>
+            </a>
+            <nav class="main-nav" id="main-nav" aria-label="Navegação principal">
+                <a href="./index.html" class="nav-link">Início</a>
+                <a href="./cardapio.html" class="nav-link active" aria-current="page">Cardápio</a>
+                <a href="./Sobre.html" class="nav-link">Sobre</a>
+                <a href="./Carrinho.html" class="nav-link">Carrinho</a>
+                <a href="./cadastro.html" class="nav-link nav-link-mobile">Cadastrar conta</a>
+                <a href="./entrar.html" class="nav-link nav-link-mobile">Acessar conta</a>
+            </nav>
+            <div class="header-actions">
+                <form class="search-box" id="search-form" role="search">
+                    <input type="search" id="search-query" name="q" placeholder="Buscar no cardápio" aria-label="Buscar no cardápio">
+                    <button class="search-submit" type="submit" aria-label="Pesquisar"><span class="material-symbols-outlined" aria-hidden="true">search</span></button>
+                </form>
+                <a href="./cadastro.html" class="btn-primary">Cadastrar conta</a>
+                <a href="./entrar.html" class="btn-primary">Acessar conta</a>
+                <a href="./Carrinho.html" class="header-cart" aria-label="Abrir carrinho">
+                    <span class="material-symbols-outlined" aria-hidden="true">shopping_cart</span>
+                    <span>Carrinho</span><span class="cart-count" id="cart-count" aria-live="polite">0</span>
+                </a>
+                <button type="button" id="btn-tema" class="btn-primary" aria-pressed="false" aria-label="Ativar modo escuro" title="Ativar modo escuro">🌙</button>
+                <button type="button" class="hamburguer" id="btn-menu" aria-expanded="false" aria-controls="main-nav" aria-label="Abrir menu">☰</button>
+            </div>
+        </div>
     </header>
 
     <main>
-        <section class="recomendacoes">
-
-            <h1>🍔 Recomendações do dia</h1>
-
-            <p>Confira nossa sugestão especial de hoje!</p>
-
-            <img
-                class="imagem-cardapio"
-                src="./Assets/d485be4c-7fac-41a2-88e5-4ff4cf066d89.png"
-                alt="Hambúrguer recomendado pelo Zé Fominha"
-            >
-
+        <section class="page-hero menu-hero">
+            <div class="container">
+                <span class="page-tag">Feito para matar a fome</span>
+                <h1 class="page-title">Nosso cardápio</h1>
+                <p class="page-text">Escolha seus favoritos e adicione ao carrinho. Os valores abaixo seguem o cardápio disponível no projeto.</p>
+            </div>
+        </section>
+        <section class="menu-section">
+            <div class="container">
+                <div class="catalog-search-bar">
+                    <label for="catalog-query">Pesquisar produtos</label>
+                    <form class="search-box" role="search">
+                        <input type="search" id="catalog-query" name="q" placeholder="Ex.: X-Burguer, porção, bebida">
+                        <button class="search-submit" type="submit" aria-label="Pesquisar produtos"><span class="material-symbols-outlined" aria-hidden="true">search</span></button>
+                    </form>
+                </div>
+                <p class="search-feedback" id="search-feedback" aria-live="polite"></p>
+                <div class="product-grid" id="menu-grid" aria-live="polite"></div>
+            </div>
+        </section>
+        <section class="menu-poster container">
+            <img src="./Assets/d485be4c-7fac-41a2-88e5-4ff4cf066d89.png" alt="Cardápio ilustrado do Zé Fominha com hambúrgueres, porções, hot dogs e bebidas" loading="lazy">
         </section>
     </main>
 
+    <footer class="footer">
+        <div class="container footer-container">
+            <div class="footer-brand">
+                <a href="./index.html" class="logo">
+                    <img src="./Assets/10154ccf-c654-463b-83f0-b17955331cc9.jpg" alt="Logo do Zé Fominha">
+                    <span class="logo-text"><span class="logo-title">Zé Fominha</span><span class="logo-subtitle">Matando sua fome!</span></span>
+                </a>
+            </div>
+            <div class="footer-column"><h4>Navegação</h4><ul>
+                <li><a href="./index.html">Início</a></li><li><a href="./cardapio.html">Cardápio</a></li>
+                <li><a href="./Sobre.html">Sobre</a></li><li><a href="./Carrinho.html">Carrinho</a></li>
+            </ul></div>
+            <div class="footer-column"><h4>Sua conta</h4><ul>
+                <li><a href="./cadastro.html">Cadastrar conta</a></li><li><a href="./entrar.html">Acessar conta</a></li>
+            </ul></div>
+            <div class="footer-column"><h4>Sobre o pedido</h4><p>O carrinho é salvo neste navegador. A confirmação e o pagamento ainda precisam de um serviço de delivery.</p></div>
+        </div>
+        <p class="footer-copy">&copy; <span id="ano"></span> Zé Fominha. Todos os direitos reservados.</p>
+    </footer>
+    <script src="./js/script.js"></script>
 </body>
 </html>

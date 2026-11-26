@@ -18,6 +18,12 @@
     <title>Zé Fominha | Delivery</title>
     <!-- Título exibido na aba do navegador -->
 
+    <link rel="icon" href="./Assets/logo-ze-fominha.jpg" type="image/jpeg">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <meta name="theme-color" content="#e63924">
+    <meta property="og:title" content="Zé Fominha | Delivery">
+    <meta property="og:description" content="Hambúrgueres, porções e bebidas do Zé Fominha.">
+    <meta property="og:type" content="website">
     <link rel="stylesheet" href="./style.css">
     <!-- Conecta o arquivo de estilos (CSS) -->
 
@@ -47,7 +53,7 @@
             <a href="./index.html" class="logo">
                 <!-- Logo clicável, leva para a home -->
 
-                <img src="./Assets/10154ccf-c654-463b-83f0-b17955331cc9.jpg" alt="Logo Zé Fominha" width="60">
+                <img src="./Assets/logo-ze-fominha.jpg" alt="Logo Zé Fominha" width="60">
                 <!-- img: adiciona imagem / src: caminho da imagem / alt: legenda da imagem -->
 
                 <span class="logo-text">
@@ -184,7 +190,7 @@
 
                 <!-- Lado direito: imagem ilustrativa -->
                 <div class="hero-image">
-                    <img src="./Assets/10154ccf-c654-463b-83f0-b17955331cc9.jpg" alt="Imagem ilustrativa do Zé Fominha">
+                    <img src="./Assets/logo-ze-fominha.jpg" alt="Imagem ilustrativa do Zé Fominha">
                 </div>
             </div>
         </section>
@@ -406,7 +412,7 @@
             <!-- Coluna 1: logo -->
             <div class="footer-brand">
                 <a href="./index.html" class="logo">
-                    <img src="./Assets/10154ccf-c654-463b-83f0-b17955331cc9.jpg" alt="Logo Zé Fominha">
+                    <img src="./Assets/logo-ze-fominha.jpg" alt="Logo Zé Fominha">
                     <span class="logo-text">
                         <span class="logo-title">Zé Fominha</span>
                         <span class="logo-subtitle">Matando sua fome!</span>
@@ -422,6 +428,7 @@
                     <li><a href="./cardapio.html">Cardápio</a></li>
                     <li><a href="#destaques">Mais pedidos</a></li>
                     <li><a href="./sobre.html">Sobre</a></li>
+                    <li><a href="./privacidade.html">Privacidade</a></li>
                 </ul>
             </div>
 
@@ -441,8 +448,10 @@
                    fa-brands = coleção de marcas
                    fa-instagram = qual ícone mostrar -->
             <div class="footer-column">
-                <h4>Atendimento</h4>
-                <p>Consulte o cardápio e monte seu carrinho. A confirmação de pedidos depende da integração com um serviço de delivery.</p>
+                <h4>Restaurante</h4>
+                <p class="restaurant-status" data-restaurant-status role="status">Horário de funcionamento não configurado.</p>
+                <p>Telefone: <span data-restaurant-phone>Não configurado</span></p>
+                <p>Instagram: <span data-restaurant-instagram>Não configurado</span></p>
             </div>
         </div>
 
@@ -452,6 +461,7 @@
         </p>
     </footer>
 
+    <script src="./js/config.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="./js/supabase-config.js"></script>
     <script src="./js/script.js"></script>

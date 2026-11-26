@@ -2102,6 +2102,293 @@ body.escuro .user-greeting {
     }
 }
 
+.category-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.category-filter {
+    min-height: 40px;
+    padding: 8px 14px;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--color-text);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.category-filter.active,
+.category-filter:hover {
+    border-color: var(--color-secondary);
+    background: var(--color-secondary);
+    color: #fff;
+}
+
+.product-photo {
+    width: calc(100% + 44px);
+    height: 190px;
+    max-width: none;
+    margin: -22px -22px 18px;
+    border-radius: 16px 16px 0 0;
+    background: #181818;
+    object-fit: cover;
+    object-position: center;
+}
+
+.course-card .product-photo {
+    width: calc(100% + 40px);
+    height: 140px;
+    margin: -20px -20px 14px;
+}
+
+.cart-customization,
+.checkout-customization {
+    display: block;
+    margin-top: 6px;
+    color: var(--color-text-light);
+    font-size: 13px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.customizer-dialog {
+    width: min(94vw, 560px);
+    max-height: 90vh;
+    margin: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 16px;
+    background: #fff;
+    color: var(--color-text);
+    box-shadow: 0 18px 60px rgba(0, 0, 0, 0.3);
+}
+
+.customizer-dialog::backdrop {
+    background: rgba(0, 0, 0, 0.6);
+}
+
+.customizer-form {
+    display: grid;
+    gap: 14px;
+    max-height: 90vh;
+    padding: 24px;
+    overflow-y: auto;
+}
+
+.customizer-form h2,
+.customizer-form h3 {
+    color: var(--color-text);
+}
+
+.customizer-form h2 {
+    font-size: 22px;
+}
+
+.customizer-form h3 {
+    font-size: 16px;
+}
+
+.customizer-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.customizer-options label {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 10px;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.customizer-options input {
+    margin-top: 3px;
+    accent-color: var(--color-secondary);
+}
+
+.customizer-price {
+    color: var(--color-secondary);
+    font-size: 18px;
+    font-weight: 800;
+}
+
+.customizer-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.customizer-actions .btn-hero,
+.customizer-actions .btn-hero-outline {
+    min-height: 44px;
+    padding: 10px 16px;
+    border-radius: 9px;
+    font: inherit;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.customizer-actions .btn-hero-outline {
+    border: 1px solid var(--color-border);
+    background: transparent;
+    color: var(--color-text);
+}
+
+.privacy-acceptance {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 14px 0;
+    font-size: 13px;
+    line-height: 1.55;
+}
+
+.privacy-acceptance input {
+    flex: 0 0 auto;
+    width: 18px;
+    height: 18px;
+    margin-top: 2px;
+    accent-color: var(--color-secondary);
+}
+
+.privacy-acceptance a,
+.whatsapp-fallback {
+    color: var(--color-secondary);
+    font-weight: 800;
+    text-decoration: underline;
+}
+
+.restaurant-status {
+    display: inline-block;
+    margin: 14px 0;
+    padding: 9px 14px;
+    border-radius: 999px;
+    background: #e7f5eb;
+    color: #176b3a;
+    font-weight: 800;
+}
+
+.restaurant-status.closed {
+    background: #fde9e7;
+    color: #a32116;
+}
+
+.restaurant-details {
+    display: grid;
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.restaurant-details > div {
+    display: grid;
+    grid-template-columns: 110px minmax(0, 1fr);
+    gap: 12px;
+}
+
+.restaurant-details dt {
+    font-weight: 800;
+}
+
+.restaurant-details dd {
+    overflow-wrap: anywhere;
+}
+
+.privacy-content {
+    max-width: 820px;
+}
+
+.privacy-content h2 {
+    margin: 28px 0 8px;
+    font-size: 21px;
+}
+
+.privacy-content p {
+    margin: 10px 0;
+    color: var(--color-text-light);
+    line-height: 1.75;
+}
+
+.error-card .btn-hero {
+    display: inline-flex;
+    margin-top: 12px;
+}
+
+#checkout-result {
+    padding: 16px;
+    border: 1px solid #b6dfc2;
+    border-radius: 10px;
+    background: #effaf2;
+    color: #176b3a;
+    line-height: 1.65;
+}
+
+#checkout-result small {
+    display: block;
+    margin-top: 8px;
+}
+
+body.escuro .category-filter,
+body.escuro .customizer-dialog,
+body.escuro .customizer-actions .btn-hero-outline {
+    border-color: #444;
+    background: #1e1e1e;
+    color: #f5f5f5;
+}
+
+body.escuro .customizer-form h2,
+body.escuro .customizer-form h3 {
+    color: #f5f5f5;
+}
+
+body.escuro .customizer-options label {
+    border-color: #444;
+    background: #292929;
+}
+
+body.escuro #checkout-result {
+    border-color: #28613a;
+    background: #14251a;
+    color: #b7e0c2;
+}
+
+body.escuro .privacy-content p,
+body.escuro .cart-customization,
+body.escuro .checkout-customization {
+    color: #c5c5c5;
+}
+
+@media (max-width: 480px) {
+    .product-photo {
+        width: calc(100% + 34px);
+        height: 170px;
+        margin: -17px -17px 14px;
+    }
+
+    .course-card .product-photo {
+        width: calc(100% + 34px);
+        height: 125px;
+        margin: -17px -17px 12px;
+    }
+
+    .customizer-form {
+        padding: 20px 16px;
+    }
+
+    .customizer-options {
+        grid-template-columns: 1fr;
+    }
+}
+
 .checkout-section {
     padding: 42px 0 64px;
 }

@@ -35,6 +35,10 @@ const products = [
 const cartKey = "ze-fominha-cart-v1";
 const themeKey = "ze-fominha-theme";
 const ordersKey = "ze-fominha-demo-orders-v1";
+const addressKey = "ze-fominha-address-v1";
+const catalogCategories = ["Hambúrguer", "Combo", "Porção", "Hot dog", "Bebida"];
+let activeCategory = "Todos";
+let activeSearch = "";
 
 function formatPrice(value) {
     return new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(value);
@@ -46,6 +50,40 @@ function getProduct(id) {
     });
 }
 
+function getCatalogProducts() {
+    return products.filter(function (product) {
+        return product.category !== "Extra";
+    });
+}
+
+function getAddons() {
+    return products.filter(function (product) {
+        return product.category === "Extra";
+    });
+}
+
+function getUnitPriceCents(item) {
+    const product = getProduct(item.id);
+    if (!product) return 0;
+    const addonCents = (item.options && Array.isArray(item.options.addons) ? item.options.addons : [])
+        .reduce(function (total, addonId) {
+            const addon = getProduct(addonId);
+            return total + (addon && addon.category === "Extra" ? Math.round(addon.price * 100) : 0);
+        }, 0);
+    let drinkUpgradeCents = 0;
+    if (item.options && item.options.drinkId && Number.isSafeInteger(restaurantConfig.productPricing.comboIncludedDrinkCents)) {
+        const drink = getProduct(item.options.drinkId);
+        if (drink) drinkUpgradeCents = Math.max(0, Math.round(drink.price * 100) - restaurantConfig.productPricing.comboIncludedDrinkCents);
+    }
+    return Math.round(product.price * 100) + addonCents + drinkUpgradeCents;
+}
+
+function hasUnpricedComboDrink(cart) {
+    const pricing = restaurantConfig && restaurantConfig.productPricing;
+    return (!pricing || !Number.isSafeInteger(pricing.comboIncludedDrinkCents) || pricing.comboIncludedDrinkCents < 0)
+        && cart.some(function (item) { return item.options && item.options.drinkId && getProduct(item.id).category === "Combo"; });
+}
+
 function loadCart() {
     try {
         const savedCart = localStorage.getItem(cartKey);
@@ -55,7 +93,17 @@ function loadCart() {
         if (!Array.isArray(parsedCart)) throw new Error("Formato de carrinho inválido.");
 
         return parsedCart.filter(function (item) {
-            return item && getProduct(item.id) && Number.isInteger(item.quantity) && item.quantity > 0;
+            if (!item || !getProduct(item.id) || !Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > 99) return false;
+            const options = item.options && typeof item.options === "object" ? item.options : {};
+            const allowedAddons = getAddons().map(function (addon) { return addon.id; });
+            item.options = {
+                addons: Array.isArray(options.addons) ? options.addons.filter(function (id) { return allowedAddons.includes(id); }) : [],
+                removedIngredients: Array.isArray(options.removedIngredients) ? options.removedIngredients.filter(function (value) { return typeof value === "string" && value.length <= 40; }) : [],
+                notes: typeof options.notes === "string" ? options.notes.slice(0, 180) : "",
+                drinkId: typeof options.drinkId === "string" && getProduct(options.drinkId) && getProduct(options.drinkId).category === "Bebida" ? options.drinkId : ""
+            };
+            item.key = typeof item.key === "string" ? item.key : "legacy-" + item.id;
+            return true;
         });
     } catch (error) {
         console.error("Não foi possível ler o carrinho salvo.", error);
@@ -85,6 +133,24 @@ function createProductCard(product, compact) {
     const card = document.createElement("article");
     card.className = compact ? "course-card" : "product-card";
 
+    const categoryImages = {
+        "Hambúrguer": "./Assets/products/produto-hamburguer.jpg",
+        "Combo": "./Assets/products/produto-combo.jpg",
+        "Hot dog": "./Assets/products/produto-hotdog.jpg",
+        "Porção": "./Assets/products/produto-porcao.jpg",
+        "Bebida": "./Assets/products/produto-bebida.jpg"
+    };
+    const imagePath = categoryImages[product.category];
+    if (imagePath) {
+        const image = document.createElement("img");
+        image.className = "product-photo";
+        image.src = imagePath;
+        image.alt = "Imagem ilustrativa de " + product.category.toLocaleLowerCase("pt-BR") + " do cardápio";
+        image.loading = "lazy";
+        image.addEventListener("error", function () { image.hidden = true; });
+        card.appendChild(image);
+    }
+
     const icon = document.createElement("div");
     icon.className = compact ? "course-icon icon-orange" : "product-icon";
     const iconLabel = document.createElement("span");
@@ -92,6 +158,7 @@ function createProductCard(product, compact) {
     iconLabel.setAttribute("aria-hidden", "true");
     iconLabel.textContent = product.icon;
     icon.appendChild(iconLabel);
+    if (imagePath) icon.hidden = true;
 
     const title = document.createElement(compact ? "h3" : "h2");
     title.className = compact ? "course-title" : "";
@@ -115,9 +182,16 @@ function createProductCard(product, compact) {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "add-to-cart";
-    button.dataset.addToCart = product.id;
-    button.textContent = "Adicionar";
-    button.setAttribute("aria-label", "Adicionar " + product.name + " ao carrinho");
+    const canCustomize = ["Hambúrguer", "Combo", "Hot dog"].includes(product.category);
+    if (canCustomize) {
+        button.dataset.customizeProduct = product.id;
+        button.textContent = "Personalizar";
+        button.setAttribute("aria-label", "Personalizar " + product.name + " e adicionar ao carrinho");
+    } else {
+        button.dataset.addToCart = product.id;
+        button.textContent = "Adicionar";
+        button.setAttribute("aria-label", "Adicionar " + product.name + " ao carrinho");
+    }
 
     footer.append(category, price);
     card.append(icon, title, description, footer, button);
@@ -128,7 +202,7 @@ function renderFeaturedProducts() {
     const list = document.getElementById("course-list");
     if (!list) return;
     list.replaceChildren();
-    products.slice(0, 6).forEach(function (product) {
+    getCatalogProducts().slice(0, 6).forEach(function (product) {
         list.appendChild(createProductCard(product, true));
     });
 }
@@ -163,6 +237,28 @@ function initializeCarousel() {
     });
 }
 
+function renderCategoryFilters() {
+    const container = document.getElementById("category-filters");
+    if (!container) return;
+    container.replaceChildren();
+    ["Todos"].concat(catalogCategories.filter(function (category) {
+        return getCatalogProducts().some(function (product) { return product.category === category; });
+    })).forEach(function (category) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "category-filter";
+        button.textContent = category;
+        button.setAttribute("aria-pressed", String(activeCategory === category));
+        if (activeCategory === category) button.classList.add("active");
+        button.addEventListener("click", function () {
+            activeCategory = category;
+            renderCategoryFilters();
+            renderMenu(activeSearch);
+        });
+        container.appendChild(button);
+    });
+}
+
 function renderMenu(query) {
     const grid = document.getElementById("menu-grid");
     if (!grid) return;
@@ -170,10 +266,11 @@ function renderMenu(query) {
     const normalizeText = function (value) {
         return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-BR");
     };
-    const searchTerm = normalizeText((query || "").trim());
-    const results = products.filter(function (product) {
+    activeSearch = (query || "").trim();
+    const searchTerm = normalizeText(activeSearch);
+    const results = getCatalogProducts().filter(function (product) {
         const searchableText = normalizeText(product.name + " " + product.description + " " + product.category);
-        return searchableText.includes(searchTerm);
+        return searchableText.includes(searchTerm) && (activeCategory === "Todos" || product.category === activeCategory);
     });
 
     grid.replaceChildren();
@@ -185,7 +282,7 @@ function renderMenu(query) {
     if (feedback) {
         feedback.textContent = results.length === 0
             ? "Nenhum produto encontrado. Tente buscar por outro nome ou categoria."
-            : searchTerm
+            : searchTerm || activeCategory !== "Todos"
                 ? results.length + (results.length === 1 ? " produto encontrado." : " produtos encontrados.")
                 : "";
     }
@@ -212,24 +309,43 @@ function renderCart() {
     emptyElement.hidden = cart.length > 0;
     layoutElement.hidden = cart.length === 0;
 
-    let total = 0;
+    let totalCents = 0;
+    const pricingPending = hasUnpricedComboDrink(cart);
     cart.forEach(function (item) {
         const product = getProduct(item.id);
         if (!product) return;
-        total += product.price * item.quantity;
+        const unitPriceCents = getUnitPriceCents(item);
+        totalCents += unitPriceCents * item.quantity;
 
         const row = document.createElement("article");
         row.className = "cart-item";
+        row.dataset.itemKey = item.key;
         const details = document.createElement("div");
         const title = document.createElement("h2");
         title.textContent = product.name;
         const description = document.createElement("p");
         description.textContent = product.description;
         details.append(title, description);
+        const options = item.options || {};
+        const addonNames = (options.addons || []).map(function (addonId) {
+            const addon = getProduct(addonId);
+            return addon ? addon.name.replace(/^Extra de | Extra$/, "") : "";
+        }).filter(Boolean);
+        const optionDetails = [];
+        if (addonNames.length) optionDetails.push("Adicionais: " + addonNames.join(", "));
+        if (options.removedIngredients && options.removedIngredients.length) optionDetails.push("Sem: " + options.removedIngredients.join(", "));
+        if (options.drinkId && getProduct(options.drinkId)) optionDetails.push("Bebida do combo: " + getProduct(options.drinkId).name);
+        if (options.notes) optionDetails.push("Observações: " + options.notes);
+        if (optionDetails.length) {
+            const customization = document.createElement("p");
+            customization.className = "cart-customization";
+            customization.textContent = optionDetails.join(" · ");
+            details.appendChild(customization);
+        }
 
         const price = document.createElement("strong");
         price.className = "cart-item-price";
-        price.textContent = formatPrice(product.price * item.quantity);
+        price.textContent = hasUnpricedComboDrink([item]) ? "Preço da bebida pendente" : formatPrice(unitPriceCents * item.quantity / 100);
 
         const controls = document.createElement("div");
         controls.className = "quantity-controls";
@@ -238,6 +354,7 @@ function renderCart() {
         decrease.type = "button";
         decrease.dataset.cartAction = "decrease";
         decrease.dataset.productId = product.id;
+        decrease.dataset.itemKey = item.key;
         decrease.setAttribute("aria-label", "Diminuir quantidade de " + product.name);
         decrease.textContent = "−";
         const quantity = document.createElement("span");
@@ -246,6 +363,7 @@ function renderCart() {
         increase.type = "button";
         increase.dataset.cartAction = "increase";
         increase.dataset.productId = product.id;
+        increase.dataset.itemKey = item.key;
         increase.setAttribute("aria-label", "Aumentar quantidade de " + product.name);
         increase.textContent = "+";
         controls.append(decrease, quantity, increase);
@@ -255,6 +373,7 @@ function renderCart() {
         remove.className = "remove-item";
         remove.dataset.cartAction = "remove";
         remove.dataset.productId = product.id;
+        remove.dataset.itemKey = item.key;
         remove.textContent = "Remover";
 
         row.append(details, price, controls, remove);
@@ -262,7 +381,219 @@ function renderCart() {
     });
 
     const totalElement = document.getElementById("cart-total");
-    if (totalElement) totalElement.textContent = formatPrice(total);
+    if (totalElement) totalElement.textContent = pricingPending ? "Pendente de configuração" : formatPrice(totalCents / 100);
+    const totalLabel = document.getElementById("cart-total-label");
+    if (totalLabel) totalLabel.textContent = pricingPending ? "Subtotal parcial" : "Total dos itens";
+}
+
+function openProductCustomizer(productId) {
+    const product = getProduct(productId);
+    if (!product) return;
+    let dialog = document.getElementById("product-customizer");
+    if (!dialog) {
+        dialog = document.createElement("dialog");
+        dialog.id = "product-customizer";
+        dialog.className = "customizer-dialog";
+        document.body.appendChild(dialog);
+    }
+
+    dialog.replaceChildren();
+    const form = document.createElement("form");
+    form.method = "dialog";
+    form.className = "customizer-form";
+    const title = document.createElement("h2");
+    title.textContent = "Personalize " + product.name;
+    const addonsTitle = document.createElement("h3");
+    addonsTitle.textContent = "Adicionais";
+    const addons = document.createElement("div");
+    addons.className = "customizer-options";
+    getAddons().forEach(function (addon) {
+        const label = document.createElement("label");
+        const input = document.createElement("input");
+        input.type = "checkbox";
+        input.name = "addon";
+        input.value = addon.id;
+        const text = document.createElement("span");
+        text.textContent = addon.name + " (+" + formatPrice(addon.price) + ")";
+        label.append(input, text);
+        addons.appendChild(label);
+    });
+
+    const ingredientValues = product.description.replace(/\.$/, "").replace(/ e /g, ", ").split(",").map(function (value) {
+        return value.trim();
+    }).filter(function (value) {
+        return value && !/^pão$/i.test(value) && !/^dois hambúrgueres$/i.test(value);
+    });
+    const ingredientsTitle = document.createElement("h3");
+    ingredientsTitle.textContent = "Remover ingredientes (se permitido no preparo)";
+    const ingredients = document.createElement("div");
+    ingredients.className = "customizer-options";
+    ingredientValues.forEach(function (ingredient) {
+        const label = document.createElement("label");
+        const input = document.createElement("input");
+        input.type = "checkbox";
+        input.name = "remove";
+        input.value = ingredient;
+        const text = document.createElement("span");
+        text.textContent = "Sem " + ingredient;
+        label.append(input, text);
+        ingredients.appendChild(label);
+    });
+
+    let drinkField;
+    if (product.category === "Combo") {
+        const drinkLabel = document.createElement("label");
+        drinkLabel.className = "form-group";
+        drinkLabel.htmlFor = "combo-drink";
+        drinkLabel.textContent = "Refrigerante incluído no combo";
+        const select = document.createElement("select");
+        select.className = "form-control";
+        select.name = "drinkId";
+        select.id = "combo-drink";
+        select.required = true;
+        const prompt = document.createElement("option");
+        prompt.value = "";
+        prompt.textContent = "Escolha uma opção";
+        select.appendChild(prompt);
+        ["refri-lata", "refri-600", "refri-1l"].forEach(function (drinkId) {
+            const drink = getProduct(drinkId);
+            if (!drink) return;
+            const option = document.createElement("option");
+            option.value = drink.id;
+            option.textContent = drink.name;
+            select.appendChild(option);
+        });
+        drinkLabel.appendChild(select);
+        const drinkHint = document.createElement("small");
+        drinkHint.className = "form-hint";
+        drinkHint.textContent = "Configure em js/config.js o valor incluído para calcular corretamente eventual diferença de preço.";
+        drinkField = drinkLabel;
+        drinkField.appendChild(drinkHint);
+    }
+
+    const notesLabel = document.createElement("label");
+    notesLabel.className = "form-group";
+    notesLabel.htmlFor = "product-notes";
+    notesLabel.textContent = "Observação (opcional)";
+    const notes = document.createElement("textarea");
+    notes.className = "form-control";
+    notes.id = "product-notes";
+    notes.name = "notes";
+    notes.maxLength = 180;
+    notes.placeholder = "Ex.: pouco molho";
+    notesLabel.appendChild(notes);
+
+    const pricePreview = document.createElement("p");
+    pricePreview.className = "customizer-price";
+    const updatePricePreview = function () {
+        const addonTotal = Array.from(form.querySelectorAll('input[name="addon"]:checked')).reduce(function (total, input) {
+            const addon = getProduct(input.value);
+            return total + (addon ? Math.round(addon.price * 100) : 0);
+        }, 0);
+        const basePrice = Math.round(product.price * 100) + addonTotal;
+        const hasDrink = Boolean(drinkField && drinkField.querySelector("select").value);
+        pricePreview.textContent = "Preço por unidade: " + formatPrice(basePrice / 100)
+            + (hasDrink && !Number.isSafeInteger(restaurantConfig.productPricing.comboIncludedDrinkCents)
+                ? " — diferença da bebida pendente de configuração"
+                : "");
+    };
+    addons.addEventListener("change", updatePricePreview);
+    if (drinkField) drinkField.addEventListener("change", updatePricePreview);
+    updatePricePreview();
+
+    const buttons = document.createElement("div");
+    buttons.className = "customizer-actions";
+    const cancel = document.createElement("button");
+    cancel.type = "button";
+    cancel.className = "btn-hero-outline";
+    cancel.textContent = "Cancelar";
+    cancel.addEventListener("click", function () { dialog.close(); });
+    const add = document.createElement("button");
+    add.type = "submit";
+    add.className = "btn-hero";
+    add.textContent = "Adicionar ao carrinho";
+    buttons.append(cancel, add);
+
+    form.append(title, addonsTitle, addons);
+    if (ingredientValues.length) form.append(ingredientsTitle, ingredients);
+    if (drinkField) form.appendChild(drinkField);
+    form.append(notesLabel, pricePreview, buttons);
+    form.addEventListener("submit", function (event) {
+        event.preventDefault();
+        if (!form.reportValidity()) return;
+        const options = {
+            addons: Array.from(form.querySelectorAll('input[name="addon"]:checked')).map(function (input) { return input.value; }),
+            removedIngredients: Array.from(form.querySelectorAll('input[name="remove"]:checked')).map(function (input) { return input.value; }),
+            notes: notes.value.trim(),
+            drinkId: drinkField ? drinkField.querySelector("select").value : ""
+        };
+        if (updateCart(product.id, "add", options)) dialog.close();
+    });
+    dialog.appendChild(form);
+    if (typeof dialog.showModal === "function") dialog.showModal();
+    else dialog.setAttribute("open", "");
+}
+
+function getDeliveryQuote(neighborhood, subtotalCents) {
+    const delivery = restaurantConfig && restaurantConfig.delivery ? restaurantConfig.delivery : {};
+    const normalize = function (value) {
+        return String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLocaleLowerCase("pt-BR");
+    };
+    const areas = Array.isArray(delivery.serviceAreas) ? delivery.serviceAreas : [];
+    const area = areas.find(function (value) { return normalize(value) === normalize(neighborhood); });
+    if (areas.length && !area) return { configured: true, supported: false, feeCents: null };
+    const feeMap = delivery.neighborhoodFeesCents || {};
+    const key = Object.keys(feeMap).find(function (value) { return normalize(value) === normalize(neighborhood); });
+    const feeCents = key ? feeMap[key] : delivery.fixedFeeCents;
+    if (!Number.isSafeInteger(feeCents) || feeCents < 0) return { configured: false, supported: true, feeCents: null };
+    const minimum = delivery.minimumOrderCents;
+    return {
+        configured: true,
+        supported: true,
+        feeCents: feeCents,
+        minimumOrderCents: Number.isSafeInteger(minimum) && minimum >= 0 ? minimum : null,
+        amountMissingCents: Number.isSafeInteger(minimum) && minimum >= 0 ? Math.max(0, minimum - subtotalCents) : 0
+    };
+}
+
+function getRestaurantStatus(date) {
+    const hours = restaurantConfig && restaurantConfig.openingHours;
+    if (!hours || !Array.isArray(hours.days) || !hours.days.length || !hours.opensAt || !hours.closesAt) return null;
+    const parseTime = function (value) {
+        const match = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(value);
+        return match ? Number(match[1]) * 60 + Number(match[2]) : null;
+    };
+    const opens = parseTime(hours.opensAt);
+    const closes = parseTime(hours.closesAt);
+    if (opens === null || closes === null || opens === closes) return null;
+    const current = date.getHours() * 60 + date.getMinutes();
+    const day = date.getDay();
+    const previousDay = (day + 6) % 7;
+    if (opens < closes) return hours.days.includes(day) && current >= opens && current < closes;
+    return (hours.days.includes(day) && current >= opens) || (hours.days.includes(previousDay) && current < closes);
+}
+
+function initializeRestaurantInfo() {
+    const config = restaurantConfig || {};
+    document.querySelectorAll("[data-restaurant-phone]").forEach(function (element) {
+        element.textContent = config.phone || "Não configurado";
+    });
+    document.querySelectorAll("[data-restaurant-address]").forEach(function (element) {
+        element.textContent = config.address || "Não configurado";
+    });
+    document.querySelectorAll("[data-restaurant-instagram]").forEach(function (element) {
+        element.textContent = config.instagramUrl || "Não configurado";
+    });
+    document.querySelectorAll("[data-restaurant-contact]").forEach(function (element) {
+        element.textContent = config.contactEmail || "Não configurado";
+    });
+    document.querySelectorAll("[data-restaurant-status]").forEach(function (element) {
+        const open = getRestaurantStatus(new Date());
+        element.textContent = open === null
+            ? "Horário de funcionamento não configurado."
+            : open ? "Aberto agora." : "Fechado no momento. Novos pedidos estão bloqueados.";
+        element.classList.toggle("closed", open === false);
+    });
 }
 
 function renderCheckout() {
@@ -270,58 +601,165 @@ function renderCheckout() {
     const empty = document.getElementById("checkout-empty");
     const itemsElement = document.getElementById("checkout-items");
     if (!layout || !empty || !itemsElement) return;
-
     const cart = loadCart();
     updateCartCount(cart);
     layout.hidden = cart.length === 0;
     empty.hidden = cart.length > 0;
     itemsElement.replaceChildren();
 
-    let totalCents = 0;
+    const pricingPending = hasUnpricedComboDrink(cart);
+    const subtotalCents = cart.reduce(function (total, item) {
+        return total + getUnitPriceCents(item) * item.quantity;
+    }, 0);
     cart.forEach(function (item) {
         const product = getProduct(item.id);
         if (!product) return;
-        const lineTotalCents = Math.round(product.price * 100) * item.quantity;
-        totalCents += lineTotalCents;
-
         const row = document.createElement("div");
         row.className = "checkout-line";
         const name = document.createElement("span");
         name.textContent = item.quantity + " × " + product.name;
         const price = document.createElement("strong");
-        price.textContent = formatPrice(lineTotalCents / 100);
+        price.textContent = formatPrice(getUnitPriceCents(item) * item.quantity / 100);
         row.append(name, price);
         itemsElement.appendChild(row);
-    });
 
+        const options = item.options || {};
+        const details = [];
+        (options.addons || []).forEach(function (id) {
+            const addon = getProduct(id);
+            if (addon) details.push(addon.name);
+        });
+        if (options.removedIngredients && options.removedIngredients.length) details.push("Sem " + options.removedIngredients.join(", "));
+        if (options.drinkId && getProduct(options.drinkId)) details.push("Bebida: " + getProduct(options.drinkId).name);
+        if (options.notes) details.push("Obs.: " + options.notes);
+        if (details.length) {
+            const note = document.createElement("small");
+            note.className = "checkout-customization";
+            note.textContent = details.join(" · ");
+            itemsElement.appendChild(note);
+        }
+    });
     const subtotal = document.getElementById("checkout-subtotal");
-    if (subtotal) subtotal.textContent = formatPrice(totalCents / 100);
+    if (subtotal) subtotal.textContent = pricingPending ? "Pendente de configuração" : formatPrice(subtotalCents / 100);
+    updateDeliverySummary(subtotalCents, pricingPending);
+}
+
+function updateDeliverySummary(subtotalCents, pricingPending) {
+    const neighborhood = document.getElementById("delivery-neighborhood");
+    const quote = getDeliveryQuote(neighborhood ? neighborhood.value : "", subtotalCents);
+    const fee = document.getElementById("checkout-delivery");
+    const total = document.getElementById("checkout-total");
+    const note = document.getElementById("checkout-delivery-note");
+    if (fee) fee.textContent = quote.configured && quote.supported ? formatPrice(quote.feeCents / 100) : "Pendente de configuração";
+    if (total) total.textContent = !pricingPending && quote.configured && quote.supported ? formatPrice((subtotalCents + quote.feeCents) / 100) : "Indisponível";
+    if (note) note.textContent = pricingPending
+        ? "Configure o valor do refrigerante já incluído no combo em js/config.js para calcular a diferença da bebida escolhida."
+        : !quote.supported
+        ? "O bairro informado não está entre as áreas de entrega configuradas."
+        : !quote.configured
+            ? "Configure a taxa fixa ou as taxas por bairro em js/config.js antes de aceitar pedidos."
+            : quote.amountMissingCents > 0
+                ? "Pedido mínimo: " + formatPrice(quote.minimumOrderCents / 100) + ". Faltam " + formatPrice(quote.amountMissingCents / 100) + "."
+                : "Taxa conforme configuração em js/config.js. O pedido depende da aceitação do estabelecimento.";
 }
 
 function initializeCheckout() {
     const form = document.getElementById("checkout-form");
     if (!form) return;
-
     const message = document.getElementById("checkout-message");
+    const result = document.getElementById("checkout-result");
     const submitButton = document.getElementById("checkout-submit");
     const changeField = document.getElementById("change-field");
     const cashInput = document.getElementById("cash-change");
-    const layout = document.getElementById("checkout-layout");
-    const success = document.getElementById("checkout-success");
+    const phoneInput = document.getElementById("delivery-phone");
+    const cepInput = document.getElementById("delivery-cep");
+    const cepStatus = document.getElementById("cep-status");
     let submitting = false;
-
+    let cepRequest = 0;
     renderCheckout();
 
+    if (phoneInput) phoneInput.addEventListener("input", function () {
+        const digits = phoneInput.value.replace(/\D/g, "").slice(0, 11);
+        phoneInput.value = digits.length <= 10
+            ? digits.replace(/(\d{2})(\d{0,4})(\d{0,4})/, function (_match, area, first, last) {
+                return "(" + area + ")" + (first ? " " + first : "") + (last ? "-" + last : "");
+            })
+            : digits.replace(/(\d{2})(\d{0,5})(\d{0,4})/, function (_match, area, first, last) {
+                return "(" + area + ")" + (first ? " " + first : "") + (last ? "-" + last : "");
+            });
+    });
+
+    if (cepInput) cepInput.addEventListener("input", function () {
+        const digits = cepInput.value.replace(/\D/g, "").slice(0, 8);
+        cepInput.value = digits.length > 5 ? digits.slice(0, 5) + "-" + digits.slice(5) : digits;
+        if (digits.length !== 8) return;
+        const requestId = ++cepRequest;
+        if (cepStatus) cepStatus.textContent = "Consultando CEP…";
+        fetch("https://viacep.com.br/ws/" + digits + "/json/")
+            .then(function (response) {
+                if (!response.ok) throw new Error("A consulta de CEP não respondeu corretamente.");
+                return response.json();
+            })
+            .then(function (data) {
+                if (requestId !== cepRequest) return;
+                if (data.erro) {
+                    if (cepStatus) cepStatus.textContent = "CEP não encontrado. Preencha o endereço manualmente.";
+                    return;
+                }
+                const fields = { street: "delivery-street", neighborhood: "delivery-neighborhood", city: "delivery-city", state: "delivery-state" };
+                Object.keys(fields).forEach(function (name) {
+                    const input = document.getElementById(fields[name]);
+                    const value = name === "state" ? (data.uf || "").toUpperCase() : data[name === "street" ? "logradouro" : name === "neighborhood" ? "bairro" : "localidade"] || "";
+                    if (input && !input.value) input.value = value;
+                });
+                if (cepStatus) cepStatus.textContent = "Endereço localizado. Revise e edite os campos, se necessário.";
+                renderCheckout();
+            })
+            .catch(function (error) {
+                if (requestId !== cepRequest) return;
+                console.error("Não foi possível consultar o CEP.", error);
+                if (cepStatus) cepStatus.textContent = "Consulta indisponível. Preencha o endereço manualmente.";
+            });
+    });
+
+    const neighborhood = document.getElementById("delivery-neighborhood");
+    if (neighborhood) neighborhood.addEventListener("input", function () {
+        const cart = loadCart();
+        const subtotalCents = cart.reduce(function (total, item) {
+            return total + getUnitPriceCents(item) * item.quantity;
+        }, 0);
+        updateDeliverySummary(subtotalCents, hasUnpricedComboDrink(cart));
+    });
     form.querySelectorAll('input[name="payment"]').forEach(function (input) {
         input.addEventListener("change", function () {
             const isCash = input.checked && input.value === "Dinheiro";
             if (changeField) changeField.hidden = !isCash;
-            if (cashInput) {
-                cashInput.required = false;
-                if (!isCash) cashInput.value = "";
-            }
+            if (cashInput && !isCash) cashInput.value = "";
         });
     });
+
+    const client = getSupabaseClient();
+    const remember = document.getElementById("remember-address");
+    if (client && remember) {
+        const rememberRow = document.getElementById("remember-address-row");
+        client.auth.getUser().then(function (response) {
+            const user = response.data && response.data.user;
+            if (response.error || !user) return;
+            if (rememberRow) rememberRow.hidden = false;
+            try {
+                const saved = JSON.parse(localStorage.getItem(addressKey + ":" + user.id) || "null");
+                if (!saved) return;
+                ["name", "phone", "postalCode", "street", "number", "neighborhood", "city", "state"].forEach(function (name) {
+                    const field = form.elements.namedItem(name);
+                    if (field && !field.value && typeof saved[name] === "string") field.value = saved[name];
+                });
+            } catch (error) {
+                console.error("Não foi possível recuperar o endereço salvo.", error);
+            }
+        }).catch(function (error) {
+            console.error("Não foi possível verificar a conta para recuperar o endereço.", error);
+        });
+    }
 
     window.addEventListener("storage", function (event) {
         if (event.key === cartKey) renderCheckout();
@@ -329,187 +767,239 @@ function initializeCheckout() {
 
     form.addEventListener("submit", function (event) {
         event.preventDefault();
-        if (submitting) return;
-
+        if (submitting || !form.reportValidity()) return;
         const cart = loadCart();
-        if (cart.length === 0) {
+        if (!cart.length) {
             renderCheckout();
             showMessage(message, "Seu carrinho está vazio. Adicione produtos antes de continuar.", "erro");
             return;
         }
-
-        const formData = new FormData(form);
-        const requiredAddressFields = [
-            { name: "name", id: "delivery-name", label: "nome de quem recebe" },
-            { name: "street", id: "delivery-street", label: "rua ou avenida" },
-            { name: "number", id: "delivery-number", label: "número" },
-            { name: "neighborhood", id: "delivery-neighborhood", label: "bairro" }
-        ];
-        const emptyAddressField = requiredAddressFields.find(function (field) {
-            return !String(formData.get(field.name) || "").trim();
-        });
-        if (emptyAddressField) {
-            showMessage(message, "Informe " + emptyAddressField.label + " para continuar.", "erro");
-            document.getElementById(emptyAddressField.id).focus();
+        if (getRestaurantStatus(new Date()) === false) {
+            showMessage(message, "O estabelecimento está fechado no momento e não pode receber pedidos.", "erro");
             return;
         }
-
+        const formData = new FormData(form);
         const phone = String(formData.get("phone") || "").trim();
         const phoneDigits = phone.replace(/\D/g, "");
         if (phoneDigits.length < 10 || phoneDigits.length > 11) {
             showMessage(message, "Informe um telefone válido com DDD (10 ou 11 dígitos).", "erro");
-            document.getElementById("delivery-phone").focus();
+            phoneInput.focus();
             return;
         }
-
         const postalCode = String(formData.get("postalCode") || "").replace(/\D/g, "");
         if (postalCode.length !== 8) {
             showMessage(message, "Informe um CEP válido com 8 dígitos.", "erro");
-            document.getElementById("delivery-cep").focus();
+            cepInput.focus();
             return;
         }
-
         const payment = String(formData.get("payment") || "");
-        if (!payment) {
-            showMessage(message, "Escolha uma forma de pagamento para continuar.", "erro");
+        if (!["Pix", "Dinheiro", "Cartão de crédito", "Cartão de débito"].includes(payment)) {
+            showMessage(message, "Escolha uma forma de pagamento válida.", "erro");
             return;
         }
-
         const items = [];
-        let totalCents = 0;
-        cart.forEach(function (item) {
+        for (const item of cart) {
             const product = getProduct(item.id);
-            if (!product) return;
-            const unitPriceCents = Math.round(product.price * 100);
-            totalCents += unitPriceCents * item.quantity;
+            if (!product || !Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > 99) {
+                showMessage(message, "Um produto ou quantidade do carrinho não pôde ser validado.", "erro");
+                return;
+            }
             items.push({
                 id: product.id,
                 name: product.name,
                 quantity: item.quantity,
-                unitPriceCents: unitPriceCents
+                unitPriceCents: getUnitPriceCents(item),
+                options: item.options || { addons: [], removedIngredients: [], notes: "", drinkId: "" }
             });
-        });
-        if (items.length === 0) {
-            showMessage(message, "Não foi possível validar os itens do carrinho. Volte ao carrinho e tente novamente.", "erro");
+        }
+        if (hasUnpricedComboDrink(cart)) {
+            showMessage(message, "O preço incluído para bebida do combo não está configurado. Preencha productPricing.comboIncludedDrinkCents em js/config.js.", "erro");
             return;
         }
-
+        const subtotalCents = items.reduce(function (total, item) {
+            return total + item.unitPriceCents * item.quantity;
+        }, 0);
+        const quote = getDeliveryQuote(String(formData.get("neighborhood") || ""), subtotalCents);
+        if (!quote.configured) {
+            showMessage(message, "Configure uma taxa fixa ou taxas por bairro em js/config.js antes de aceitar pedidos.", "erro");
+            return;
+        }
+        if (!quote.supported) {
+            showMessage(message, "O bairro informado não está entre as áreas de entrega configuradas.", "erro");
+            return;
+        }
+        if (quote.amountMissingCents > 0) {
+            showMessage(message, "Pedido abaixo do mínimo. Faltam " + formatPrice(quote.amountMissingCents / 100) + " para continuar.", "erro");
+            return;
+        }
+        const totalCents = subtotalCents + quote.feeCents;
         let cashChangeCents = null;
         if (payment === "Dinheiro" && String(formData.get("cashChange") || "").trim()) {
-            const cashValue = Number(formData.get("cashChange"));
-            cashChangeCents = Math.round(cashValue * 100);
-            if (!Number.isFinite(cashValue) || cashChangeCents < totalCents) {
-                showMessage(message, "O valor informado para troco deve ser igual ou maior que o total dos itens (" + formatPrice(totalCents / 100) + ").", "erro");
-                if (cashInput) cashInput.focus();
+            const amount = Number(formData.get("cashChange"));
+            cashChangeCents = Math.round(amount * 100);
+            if (!Number.isFinite(amount) || cashChangeCents < totalCents) {
+                showMessage(message, "O valor do troco deve ser igual ou maior que " + formatPrice(totalCents / 100) + ".", "erro");
+                cashInput.focus();
                 return;
             }
         }
 
-        submitting = true;
-        if (submitButton) submitButton.disabled = true;
-        let originalOrders;
-        let ordersWereSaved = false;
-        let rollbackFailed = false;
-        let savedOrder;
-        try {
-            const storedOrders = localStorage.getItem(ordersKey);
-            const orders = storedOrders ? JSON.parse(storedOrders) : [];
-            if (!Array.isArray(orders)) throw new Error("O histórico local de pedidos está em formato inválido.");
-            originalOrders = storedOrders;
-
-            const orderId = window.crypto && typeof window.crypto.randomUUID === "function"
-                ? window.crypto.randomUUID()
-                : "ZF-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
-            savedOrder = {
-                id: orderId,
-                createdAt: new Date().toISOString(),
-                recipient: {
-                    name: String(formData.get("name") || "").trim(),
-                    phone: phone,
-                    postalCode: postalCode,
-                    street: String(formData.get("street") || "").trim(),
-                    number: String(formData.get("number") || "").trim(),
-                    neighborhood: String(formData.get("neighborhood") || "").trim(),
-                    complement: String(formData.get("complement") || "").trim(),
-                    reference: String(formData.get("reference") || "").trim()
-                },
-                payment: payment,
-                cashChangeCents: cashChangeCents,
-                items: items,
-                subtotalCents: totalCents,
-                deliveryFeeCents: null,
-                status: "Demonstração local — não enviado"
-            };
-
-            localStorage.setItem(ordersKey, JSON.stringify(orders.concat(savedOrder)));
-            ordersWereSaved = true;
-            localStorage.removeItem(cartKey);
-        } catch (error) {
-            console.error("Não foi possível registrar a demonstração do pedido.", error);
-            if (ordersWereSaved) {
-                try {
-                    if (originalOrders === null) localStorage.removeItem(ordersKey);
-                    else localStorage.setItem(ordersKey, originalOrders);
-                } catch (rollbackError) {
-                    rollbackFailed = true;
-                    console.error("Não foi possível reverter o registro local após uma falha.", rollbackError);
-                }
-            }
-            const failureMessage = rollbackFailed
-                ? "Não foi possível concluir o registro com segurança. O carrinho foi mantido e o resumo pode ter sido salvo; verifique os dados locais antes de tentar novamente."
-                : "Não foi possível registrar o resumo neste navegador. O carrinho foi mantido; tente novamente.";
-            showMessage(message, failureMessage, "erro");
-            submitting = false;
-            if (submitButton) submitButton.disabled = false;
+        const configuredDigits = String(restaurantConfig.whatsappNumber || "").replace(/\D/g, "");
+        const whatsappNumber = configuredDigits.startsWith("55") ? configuredDigits : "55" + configuredDigits;
+        if (!/^\d{12,13}$/.test(whatsappNumber)) {
+            showMessage(message, "Configure o WhatsApp do estabelecimento (DDD e número, sem o código do país) em js/config.js.", "erro");
             return;
         }
 
-        updateCartCount([]);
-        if (layout) layout.hidden = true;
-        if (success) {
-            success.replaceChildren();
-            const icon = document.createElement("span");
-            icon.className = "material-symbols-outlined checkout-success-icon";
-            icon.setAttribute("aria-hidden", "true");
-            icon.textContent = "task_alt";
-            const heading = document.createElement("h2");
-            heading.textContent = "Resumo registrado neste navegador";
-            const id = document.createElement("p");
-            id.append("Identificador local: ");
-            const idValue = document.createElement("strong");
-            idValue.textContent = savedOrder.id;
-            id.appendChild(idValue);
-            const notice = document.createElement("p");
-            notice.className = "checkout-disclaimer";
-            notice.textContent = "Este é apenas um registro de demonstração. O pedido não foi enviado ao restaurante, não foi confirmado para preparo e nenhum pagamento foi processado.";
+        const orderId = "ZF-" + Date.now().toString(36).toUpperCase() + "-" + Math.random().toString(36).slice(2, 6).toUpperCase();
+        const address = [
+            String(formData.get("street") || "").trim() + ", " + String(formData.get("number") || "").trim(),
+            String(formData.get("neighborhood") || "").trim() + " — " + String(formData.get("city") || "").trim() + "/" + String(formData.get("state") || "").trim().toUpperCase(),
+            "CEP " + postalCode.replace(/(\d{5})(\d{3})/, "$1-$2")
+        ];
+        if (String(formData.get("complement") || "").trim()) address.push("Complemento: " + String(formData.get("complement")).trim());
+        if (String(formData.get("reference") || "").trim()) address.push("Referência: " + String(formData.get("reference")).trim());
+        const itemLines = items.map(function (item) {
+            const options = item.options;
+            const details = [];
+            (options.addons || []).forEach(function (id) {
+                const addon = getProduct(id);
+                if (addon) details.push(addon.name);
+            });
+            if (options.removedIngredients && options.removedIngredients.length) details.push("sem " + options.removedIngredients.join(", "));
+            if (options.drinkId && getProduct(options.drinkId)) details.push("bebida: " + getProduct(options.drinkId).name);
+            if (options.notes) details.push("obs.: " + options.notes);
+            return item.quantity + " × " + item.name + " — " + formatPrice(item.unitPriceCents / 100) + (details.length ? " (" + details.join("; ") + ")" : "");
+        });
+        const text = [
+            "*" + (restaurantConfig.name || "Pedido Zé Fominha") + "*",
+            "Pedido " + orderId,
+            "",
+            "Cliente: " + String(formData.get("name") || "").trim(),
+            "Contato: " + phone,
+            "Endereço: " + address.join(", "),
+            "",
+            "Itens:",
+            itemLines.join("\n"),
+            "",
+            "Pagamento: " + payment + (cashChangeCents ? " (troco para " + formatPrice(cashChangeCents / 100) + ")" : ""),
+            "Subtotal: " + formatPrice(subtotalCents / 100),
+            "Entrega: " + formatPrice(quote.feeCents / 100),
+            "Total: " + formatPrice(totalCents / 100),
+            "",
+            "Mensagem preparada pelo site; aguardando envio e confirmação do estabelecimento."
+        ].join("\n");
+        const whatsappUrl = "https://wa.me/" + whatsappNumber + "?text=" + encodeURIComponent(text);
+        const remember = document.getElementById("remember-address");
+        const saveAddress = function () {
+            if (!remember || !remember.checked || !client) return;
+            client.auth.getUser().then(function (response) {
+                const user = response.data && response.data.user;
+                if (response.error || !user) return;
+                const saved = {};
+                ["name", "phone", "postalCode", "street", "number", "neighborhood", "city", "state"].forEach(function (field) {
+                    saved[field] = String(formData.get(field) || "").trim();
+                });
+                try {
+                    localStorage.setItem(addressKey + ":" + user.id, JSON.stringify(saved));
+                } catch (error) {
+                    console.error("Não foi possível salvar o endereço neste navegador.", error);
+                }
+            }).catch(function (error) {
+                console.error("Não foi possível associar o endereço à conta.", error);
+            });
+        };
+
+        try {
+            const history = JSON.parse(localStorage.getItem(ordersKey) || "[]");
+            if (!Array.isArray(history)) throw new Error("O histórico local está em formato inválido.");
+            history.push({
+                id: orderId,
+                createdAt: new Date().toISOString(),
+                items: items.map(function (item) {
+                    return { id: item.id, name: item.name, quantity: item.quantity, unitPriceCents: item.unitPriceCents, options: item.options };
+                }),
+                payment: payment,
+                subtotalCents: subtotalCents,
+                deliveryFeeCents: quote.feeCents,
+                totalCents: totalCents,
+                status: "Aguardando envio do cliente pelo WhatsApp"
+            });
+            localStorage.setItem(ordersKey, JSON.stringify(history));
+        } catch (error) {
+            console.error("Não foi possível salvar o histórico local do pedido.", error);
+        }
+
+        saveAddress();
+        submitting = true;
+        if (submitButton) submitButton.disabled = true;
+        if (result) {
+            result.replaceChildren();
+            const heading = document.createElement("strong");
+            heading.textContent = "Pedido " + orderId + " preparado.";
+            const notice = document.createElement("span");
+            notice.textContent = " A mensagem está pronta; revise e envie pelo WhatsApp. Isso não confirma recebimento nem aceitação pelo restaurante.";
             const link = document.createElement("a");
-            link.className = "btn-hero";
-            link.href = "./cardapio.html";
-            link.textContent = "Voltar ao cardápio";
-            success.append(icon, heading, id, notice, link);
-            success.hidden = false;
-            success.setAttribute("tabindex", "-1");
-            success.focus();
+            link.href = whatsappUrl;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.className = "whatsapp-fallback";
+            link.textContent = "Abrir WhatsApp / WhatsApp Web";
+            result.append(heading, notice, document.createElement("br"), link);
+            result.hidden = false;
+        }
+        const whatsappWindow = window.open(whatsappUrl, "_blank");
+        if (whatsappWindow && result) {
+            const opened = document.createElement("small");
+            opened.textContent = "O WhatsApp foi aberto em outra aba. O pedido ainda depende de envio pelo cliente e confirmação do restaurante.";
+            result.appendChild(opened);
         }
     });
 }
 
-function updateCart(productId, action) {
+function updateCart(productId, action, itemOptions, itemKey) {
     const product = getProduct(productId);
     if (!product) return false;
 
     const cart = loadCart();
-    const item = cart.find(function (entry) {
-        return entry.id === productId;
-    });
+    const defaultOptions = { addons: [], removedIngredients: [], notes: "", drinkId: "" };
+    const options = itemOptions ? {
+        addons: Array.from(new Set(itemOptions.addons || [])).filter(function (id) {
+            return getAddons().some(function (addon) { return addon.id === id; });
+        }),
+        removedIngredients: Array.from(new Set(itemOptions.removedIngredients || [])).filter(function (value) {
+            return typeof value === "string" && value.length <= 40;
+        }),
+        notes: typeof itemOptions.notes === "string" ? itemOptions.notes.trim().slice(0, 180) : "",
+        drinkId: itemOptions.drinkId && getProduct(itemOptions.drinkId) && getProduct(itemOptions.drinkId).category === "Bebida"
+            ? itemOptions.drinkId
+            : ""
+    } : defaultOptions;
+    const optionsKey = JSON.stringify(options);
+    let item;
 
-    if (action === "add" && item) item.quantity += 1;
-    else if (action === "add") cart.push({ id: productId, quantity: 1 });
-    else if (action === "increase" && item) item.quantity += 1;
+    if (action === "add") {
+        item = cart.find(function (entry) {
+            return entry.id === productId && JSON.stringify(entry.options || defaultOptions) === optionsKey;
+        });
+        if (item) item.quantity = Math.min(99, item.quantity + 1);
+        else cart.push({
+            id: productId,
+            key: window.crypto && typeof window.crypto.randomUUID === "function" ? window.crypto.randomUUID() : "line-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8),
+            quantity: 1,
+            options: options
+        });
+    } else {
+        item = cart.find(function (entry) {
+            return itemKey ? entry.key === itemKey : entry.id === productId;
+        });
+    }
+
+    if (action === "increase" && item) item.quantity = Math.min(99, item.quantity + 1);
     else if (action === "decrease" && item) item.quantity -= 1;
     else if (action === "remove") {
         const itemIndex = cart.findIndex(function (entry) {
-            return entry.id === productId;
+            return itemKey ? entry.key === itemKey : entry.id === productId;
         });
         if (itemIndex !== -1) cart.splice(itemIndex, 1);
     }
@@ -883,6 +1373,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     renderFeaturedProducts();
     initializeCarousel();
+    renderCategoryFilters();
     renderMenu(new URLSearchParams(window.location.search).get("q") || "");
     updateCartCount(loadCart());
     renderCart();
@@ -893,6 +1384,10 @@ document.addEventListener("DOMContentLoaded", function () {
     initializeRegistration();
     initializeHomeAuth();
     initializeCheckout();
+    initializeRestaurantInfo();
+    if (document.querySelector("[data-restaurant-status]")) {
+        window.setInterval(initializeRestaurantInfo, 60000);
+    }
 
     document.addEventListener("click", function (event) {
         const addButton = event.target.closest("[data-add-to-cart]");
@@ -906,9 +1401,15 @@ document.addEventListener("DOMContentLoaded", function () {
             return;
         }
 
+        const customizeButton = event.target.closest("[data-customize-product]");
+        if (customizeButton) {
+        openProductCustomizer(customizeButton.dataset.customizeProduct);
+        return;
+        }
+
         const cartButton = event.target.closest("[data-cart-action]");
         if (cartButton) {
-            updateCart(cartButton.dataset.productId, cartButton.dataset.cartAction);
+        updateCart(cartButton.dataset.productId, cartButton.dataset.cartAction, null, cartButton.dataset.itemKey);
         }
     });
 });

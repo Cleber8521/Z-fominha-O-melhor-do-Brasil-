@@ -5,6 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Revise seu pedido e os dados de entrega do Zé Fominha.">
     <title>Finalizar pedido | Zé Fominha</title>
+    <link rel="icon" href="./Assets/logo-ze-fominha.jpg" type="image/jpeg">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <meta name="theme-color" content="#e63924">
+    <meta property="og:title" content="Finalizar pedido | Zé Fominha">
+    <meta property="og:description" content="Revise os itens e os dados de entrega do seu pedido.">
+    <meta property="og:type" content="website">
     <link rel="stylesheet" href="./style.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,7 +21,7 @@
     <header class="header">
         <div class="header-container">
             <a href="./index.html" class="logo">
-                <img src="./Assets/10154ccf-c654-463b-83f0-b17955331cc9.jpg" alt="Logo do Zé Fominha">
+                <img src="./Assets/logo-ze-fominha.jpg" alt="Logo do Zé Fominha">
                 <span class="logo-text"><span class="logo-title">Zé Fominha</span><span class="logo-subtitle">O melhor delivery</span></span>
             </a>
             <nav class="main-nav" id="main-nav" aria-label="Navegação principal">
@@ -47,7 +53,8 @@
             <div class="container">
                 <span class="page-tag">Quase lá</span>
                 <h1 class="page-title">Finalizar pedido</h1>
-                <p class="page-text">Informe os dados para revisar seu pedido de demonstração. Nenhum pedido será enviado ou confirmado pelo restaurante.</p>
+                <p class="page-text">Informe os dados de entrega e revise o pedido antes de encaminhar a mensagem pelo WhatsApp do estabelecimento.</p>
+                <p class="restaurant-status" data-restaurant-status role="status">Horário de funcionamento não configurado.</p>
             </div>
         </section>
         <section class="checkout-section">
@@ -74,11 +81,20 @@
                                 </div>
                                 <div class="form-group">
                                     <label for="delivery-cep">CEP</label>
-                                    <input class="form-control" id="delivery-cep" name="postalCode" autocomplete="postal-code" inputmode="numeric" pattern="[0-9]{5}-?[0-9]{3}" maxlength="9" placeholder="00000-000" required>
+                                    <input class="form-control" id="delivery-cep" name="postalCode" autocomplete="postal-code" inputmode="numeric" pattern="[0-9]{5}-?[0-9]{3}" maxlength="9" placeholder="00000-000" required aria-describedby="cep-status">
+                                    <small class="form-hint" id="cep-status" aria-live="polite">A consulta de endereço preenche campos, que podem ser editados.</small>
                                 </div>
                                 <div class="form-group checkout-field-full">
                                     <label for="delivery-street">Rua ou avenida</label>
                                     <input class="form-control" id="delivery-street" name="street" autocomplete="street-address" maxlength="120" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="delivery-city">Cidade</label>
+                                    <input class="form-control" id="delivery-city" name="city" autocomplete="address-level2" maxlength="80" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="delivery-state">Estado (UF)</label>
+                                    <input class="form-control" id="delivery-state" name="state" autocomplete="address-level1" maxlength="2" pattern="[A-Za-z]{2}" required>
                                 </div>
                                 <div class="form-group">
                                     <label for="delivery-number">Número</label>
@@ -100,7 +116,7 @@
                         </section>
                         <section class="checkout-card">
                             <h2>Forma de pagamento</h2>
-                            <p class="checkout-note">A escolha fica registrada apenas para esta demonstração. Nenhum pagamento será cobrado.</p>
+                            <p class="checkout-note">O pagamento será informado na mensagem. Nenhuma cobrança será feita pelo site.</p>
                             <fieldset class="payment-options">
                                 <legend class="visually-hidden">Escolha a forma de pagamento</legend>
                                 <label class="payment-option"><input type="radio" name="payment" value="Pix" required><span><strong>Pix</strong><small>Sem cobrança ou geração de QR Code.</small></span></label>
@@ -114,16 +130,22 @@
                                 <small class="form-hint">Deixe em branco se não precisar de troco.</small>
                             </div>
                         </section>
+                        <div class="privacy-acceptance checkout-remember" id="remember-address-row" hidden>
+                            <input type="checkbox" id="remember-address">
+                            <label for="remember-address">Lembrar este endereço neste navegador para minha conta neste dispositivo.</label>
+                        </div>
                         <p class="form-message" id="checkout-message" aria-live="polite" hidden></p>
-                        <button class="btn-form checkout-submit" id="checkout-submit" type="submit">Revisar e registrar demonstração</button>
-                        <p class="checkout-disclaimer">Esta ação registra um resumo somente neste navegador. Não envia o pedido ao restaurante, não reserva produtos e não processa pagamentos.</p>
+                        <button class="btn-form checkout-submit" id="checkout-submit" type="submit">Preparar pedido para WhatsApp</button>
+                        <p class="checkout-disclaimer">Abrir o WhatsApp não significa que o restaurante recebeu ou aceitou o pedido. A confirmação depende de resposta do estabelecimento. O site não processa pagamentos.</p>
+                        <p class="form-message" id="checkout-result" aria-live="polite" hidden></p>
                     </form>
                     <aside class="checkout-summary checkout-card" aria-labelledby="checkout-summary-title">
                         <h2 id="checkout-summary-title">Resumo do pedido</h2>
                         <div class="checkout-items" id="checkout-items" aria-live="polite"></div>
                         <div class="checkout-total-row"><span>Subtotal dos itens</span><strong id="checkout-subtotal">R$ 0,00</strong></div>
-                        <div class="checkout-total-row"><span>Entrega</span><strong>Não configurada</strong></div>
-                        <p class="checkout-note">A taxa de entrega não está definida no projeto e não foi incluída no total demonstrativo.</p>
+                        <div class="checkout-total-row"><span>Entrega</span><strong id="checkout-delivery">Pendente de configuração</strong></div>
+                        <div class="checkout-total-row"><span>Total</span><strong id="checkout-total">R$ 0,00</strong></div>
+                        <p class="checkout-note" id="checkout-delivery-note">As taxas e áreas de entrega precisam ser preenchidas em js/config.js.</p>
                         <a class="continue-shopping" href="./carrinho.html">Voltar ao carrinho</a>
                     </aside>
                 </div>
@@ -135,21 +157,22 @@
         <div class="container footer-container">
             <div class="footer-brand">
                 <a href="./index.html" class="logo">
-                    <img src="./Assets/10154ccf-c654-463b-83f0-b17955331cc9.jpg" alt="Logo do Zé Fominha">
+                    <img src="./Assets/logo-ze-fominha.jpg" alt="Logo do Zé Fominha">
                     <span class="logo-text"><span class="logo-title">Zé Fominha</span><span class="logo-subtitle">Matando sua fome!</span></span>
                 </a>
             </div>
             <div class="footer-column"><h4>Navegação</h4><ul>
                 <li><a href="./index.html">Início</a></li><li><a href="./cardapio.html">Cardápio</a></li>
-                <li><a href="./sobre.html">Sobre</a></li><li><a href="./carrinho.html">Carrinho</a></li>
+                <li><a href="./sobre.html">Sobre</a></li><li><a href="./carrinho.html">Carrinho</a></li><li><a href="./privacidade.html">Privacidade</a></li>
             </ul></div>
             <div class="footer-column"><h4>Sua conta</h4><ul>
                 <li><a href="./cadastro.html">Cadastrar conta</a></li><li><a href="./entrar.html">Acessar conta</a></li>
             </ul></div>
-            <div class="footer-column"><h4>Sobre o pedido</h4><p>Esta finalização é apenas demonstrativa. O projeto não envia pedidos nem processa pagamentos.</p></div>
+            <div class="footer-column"><h4>Sobre o pedido</h4><p>O WhatsApp ainda precisa ser preenchido em js/config.js. O envio depende do cliente e a aceitação do pedido depende do restaurante.</p></div>
         </div>
         <p class="footer-copy">&copy; <span id="ano"></span> Zé Fominha. Todos os direitos reservados.</p>
     </footer>
+    <script src="./js/config.js"></script>
     <script src="./js/script.js"></script>
 </body>
 </html>

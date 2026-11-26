@@ -5,6 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Conheça o projeto de delivery Zé Fominha.">
     <title>Sobre | Zé Fominha</title>
+    <link rel="icon" href="./Assets/logo-ze-fominha.jpg" type="image/jpeg">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <meta name="theme-color" content="#e63924">
+    <meta property="og:title" content="Sobre | Zé Fominha">
+    <meta property="og:description" content="Conheça o projeto de delivery Zé Fominha.">
+    <meta property="og:type" content="website">
     <link rel="stylesheet" href="./style.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,7 +21,7 @@
     <header class="header">
         <div class="header-container">
             <a href="./index.html" class="logo">
-                <img src="./Assets/10154ccf-c654-463b-83f0-b17955331cc9.jpg" alt="Logo do Zé Fominha">
+                <img src="./Assets/logo-ze-fominha.jpg" alt="Logo do Zé Fominha">
                 <span class="logo-text"><span class="logo-title">Zé Fominha</span><span class="logo-subtitle">O melhor delivery</span></span>
             </a>
             <nav class="main-nav" id="main-nav" aria-label="Navegação principal">
@@ -55,16 +61,23 @@
                 <div>
                     <h2 class="section-title">Comida boa, pedido simples</h2>
                     <p>O Zé Fominha reúne um cardápio de lanches e acompanhamentos em uma experiência simples: escolha os itens, ajuste as quantidades e confira o total antes de continuar.</p>
-                    <p>Os produtos e preços exibidos foram organizados a partir dos recursos que já estavam neste projeto. O carrinho funciona localmente neste navegador, sem confirmar nem enviar pedidos.</p>
+                    <p>Os produtos e preços exibidos foram organizados a partir do cardápio fornecido. O carrinho fica neste navegador; quando os dados comerciais estiverem configurados, o checkout prepara uma mensagem para o WhatsApp sem confirmar o pedido.</p>
                     <a class="btn-hero" href="./cardapio.html">Conhecer o cardápio</a>
                 </div>
-                <img src="./Assets/d485be4c-7fac-41a2-88e5-4ff4cf066d89.png" alt="Ilustração do cardápio do Zé Fominha" loading="lazy">
+                <img src="./Assets/cardapio-ilustrado.png" alt="Ilustração do cardápio do Zé Fominha" loading="lazy">
             </div>
         </section>
         <section class="why" id="atendimento">
             <div class="container">
                 <h2 class="section-title">Sobre o atendimento</h2>
-                <p class="about-note">Este site ainda não está conectado a uma cozinha, serviço de entrega, sistema de pagamento ou canal de atendimento. Use o carrinho apenas para testar a navegação; nenhum pedido é enviado ou confirmado.</p>
+                <p class="about-note">Os horários, a área e as taxas de entrega e o canal de atendimento precisam ser configurados antes do uso comercial. A abertura do WhatsApp não confirma que o restaurante recebeu ou aceitou um pedido.</p>
+                <div class="restaurant-status" data-restaurant-status role="status">Horário de funcionamento não configurado.</div>
+                <dl class="restaurant-details">
+                    <div><dt>Telefone</dt><dd data-restaurant-phone>Não configurado</dd></div>
+                    <div><dt>Endereço</dt><dd data-restaurant-address>Não configurado</dd></div>
+                    <div><dt>Instagram</dt><dd data-restaurant-instagram>Não configurado</dd></div>
+                    <div><dt>Contato</dt><dd data-restaurant-contact>Não configurado</dd></div>
+                </dl>
             </div>
         </section>
     </main>
@@ -72,13 +85,13 @@
         <div class="container footer-container">
             <div class="footer-brand">
                 <a href="./index.html" class="logo">
-                    <img src="./Assets/10154ccf-c654-463b-83f0-b17955331cc9.jpg" alt="Logo do Zé Fominha">
+                    <img src="./Assets/logo-ze-fominha.jpg" alt="Logo do Zé Fominha">
                     <span class="logo-text"><span class="logo-title">Zé Fominha</span><span class="logo-subtitle">Matando sua fome!</span></span>
                 </a>
             </div>
             <div class="footer-column"><h4>Navegação</h4><ul>
                 <li><a href="./index.html">Início</a></li><li><a href="./cardapio.html">Cardápio</a></li>
-                <li><a href="./sobre.html">Sobre</a></li><li><a href="./carrinho.html">Carrinho</a></li>
+                <li><a href="./sobre.html">Sobre</a></li><li><a href="./carrinho.html">Carrinho</a></li><li><a href="./privacidade.html">Privacidade</a></li>
             </ul></div>
             <div class="footer-column"><h4>Sua conta</h4><ul>
                 <li><a href="./cadastro.html">Cadastrar conta</a></li><li><a href="./entrar.html">Acessar conta</a></li>
@@ -89,6 +102,7 @@
         </div>
         <p class="footer-copy">&copy; <span id="ano"></span> Zé Fominha. Todos os direitos reservados.</p>
     </footer>
+    <script src="./js/config.js"></script>
     <script src="./js/script.js"></script>
 </body>
 </html>

@@ -34,6 +34,7 @@ const products = [
 
 const cartKey = "ze-fominha-cart-v1";
 const themeKey = "ze-fominha-theme";
+const ordersKey = "ze-fominha-demo-orders-v1";
 
 function formatPrice(value) {
     return new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(value);
@@ -75,7 +76,9 @@ function saveCart(cart) {
 function showMessage(element, text, type) {
     if (!element) return;
     element.textContent = text;
-    element.className = type ? "form-message " + type : "form-message";
+    const baseClass = element.classList.contains("auth-status") ? "auth-status" : "form-message";
+    element.className = type ? baseClass + " " + type : baseClass;
+    element.hidden = false;
 }
 
 function createProductCard(product, compact) {
@@ -262,6 +265,235 @@ function renderCart() {
     if (totalElement) totalElement.textContent = formatPrice(total);
 }
 
+function renderCheckout() {
+    const layout = document.getElementById("checkout-layout");
+    const empty = document.getElementById("checkout-empty");
+    const itemsElement = document.getElementById("checkout-items");
+    if (!layout || !empty || !itemsElement) return;
+
+    const cart = loadCart();
+    updateCartCount(cart);
+    layout.hidden = cart.length === 0;
+    empty.hidden = cart.length > 0;
+    itemsElement.replaceChildren();
+
+    let totalCents = 0;
+    cart.forEach(function (item) {
+        const product = getProduct(item.id);
+        if (!product) return;
+        const lineTotalCents = Math.round(product.price * 100) * item.quantity;
+        totalCents += lineTotalCents;
+
+        const row = document.createElement("div");
+        row.className = "checkout-line";
+        const name = document.createElement("span");
+        name.textContent = item.quantity + " × " + product.name;
+        const price = document.createElement("strong");
+        price.textContent = formatPrice(lineTotalCents / 100);
+        row.append(name, price);
+        itemsElement.appendChild(row);
+    });
+
+    const subtotal = document.getElementById("checkout-subtotal");
+    if (subtotal) subtotal.textContent = formatPrice(totalCents / 100);
+}
+
+function initializeCheckout() {
+    const form = document.getElementById("checkout-form");
+    if (!form) return;
+
+    const message = document.getElementById("checkout-message");
+    const submitButton = document.getElementById("checkout-submit");
+    const changeField = document.getElementById("change-field");
+    const cashInput = document.getElementById("cash-change");
+    const layout = document.getElementById("checkout-layout");
+    const success = document.getElementById("checkout-success");
+    let submitting = false;
+
+    renderCheckout();
+
+    form.querySelectorAll('input[name="payment"]').forEach(function (input) {
+        input.addEventListener("change", function () {
+            const isCash = input.checked && input.value === "Dinheiro";
+            if (changeField) changeField.hidden = !isCash;
+            if (cashInput) {
+                cashInput.required = false;
+                if (!isCash) cashInput.value = "";
+            }
+        });
+    });
+
+    window.addEventListener("storage", function (event) {
+        if (event.key === cartKey) renderCheckout();
+    });
+
+    form.addEventListener("submit", function (event) {
+        event.preventDefault();
+        if (submitting) return;
+
+        const cart = loadCart();
+        if (cart.length === 0) {
+            renderCheckout();
+            showMessage(message, "Seu carrinho está vazio. Adicione produtos antes de continuar.", "erro");
+            return;
+        }
+
+        const formData = new FormData(form);
+        const requiredAddressFields = [
+            { name: "name", id: "delivery-name", label: "nome de quem recebe" },
+            { name: "street", id: "delivery-street", label: "rua ou avenida" },
+            { name: "number", id: "delivery-number", label: "número" },
+            { name: "neighborhood", id: "delivery-neighborhood", label: "bairro" }
+        ];
+        const emptyAddressField = requiredAddressFields.find(function (field) {
+            return !String(formData.get(field.name) || "").trim();
+        });
+        if (emptyAddressField) {
+            showMessage(message, "Informe " + emptyAddressField.label + " para continuar.", "erro");
+            document.getElementById(emptyAddressField.id).focus();
+            return;
+        }
+
+        const phone = String(formData.get("phone") || "").trim();
+        const phoneDigits = phone.replace(/\D/g, "");
+        if (phoneDigits.length < 10 || phoneDigits.length > 11) {
+            showMessage(message, "Informe um telefone válido com DDD (10 ou 11 dígitos).", "erro");
+            document.getElementById("delivery-phone").focus();
+            return;
+        }
+
+        const postalCode = String(formData.get("postalCode") || "").replace(/\D/g, "");
+        if (postalCode.length !== 8) {
+            showMessage(message, "Informe um CEP válido com 8 dígitos.", "erro");
+            document.getElementById("delivery-cep").focus();
+            return;
+        }
+
+        const payment = String(formData.get("payment") || "");
+        if (!payment) {
+            showMessage(message, "Escolha uma forma de pagamento para continuar.", "erro");
+            return;
+        }
+
+        const items = [];
+        let totalCents = 0;
+        cart.forEach(function (item) {
+            const product = getProduct(item.id);
+            if (!product) return;
+            const unitPriceCents = Math.round(product.price * 100);
+            totalCents += unitPriceCents * item.quantity;
+            items.push({
+                id: product.id,
+                name: product.name,
+                quantity: item.quantity,
+                unitPriceCents: unitPriceCents
+            });
+        });
+        if (items.length === 0) {
+            showMessage(message, "Não foi possível validar os itens do carrinho. Volte ao carrinho e tente novamente.", "erro");
+            return;
+        }
+
+        let cashChangeCents = null;
+        if (payment === "Dinheiro" && String(formData.get("cashChange") || "").trim()) {
+            const cashValue = Number(formData.get("cashChange"));
+            cashChangeCents = Math.round(cashValue * 100);
+            if (!Number.isFinite(cashValue) || cashChangeCents < totalCents) {
+                showMessage(message, "O valor informado para troco deve ser igual ou maior que o total dos itens (" + formatPrice(totalCents / 100) + ").", "erro");
+                if (cashInput) cashInput.focus();
+                return;
+            }
+        }
+
+        submitting = true;
+        if (submitButton) submitButton.disabled = true;
+        let originalOrders;
+        let ordersWereSaved = false;
+        let rollbackFailed = false;
+        let savedOrder;
+        try {
+            const storedOrders = localStorage.getItem(ordersKey);
+            const orders = storedOrders ? JSON.parse(storedOrders) : [];
+            if (!Array.isArray(orders)) throw new Error("O histórico local de pedidos está em formato inválido.");
+            originalOrders = storedOrders;
+
+            const orderId = window.crypto && typeof window.crypto.randomUUID === "function"
+                ? window.crypto.randomUUID()
+                : "ZF-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
+            savedOrder = {
+                id: orderId,
+                createdAt: new Date().toISOString(),
+                recipient: {
+                    name: String(formData.get("name") || "").trim(),
+                    phone: phone,
+                    postalCode: postalCode,
+                    street: String(formData.get("street") || "").trim(),
+                    number: String(formData.get("number") || "").trim(),
+                    neighborhood: String(formData.get("neighborhood") || "").trim(),
+                    complement: String(formData.get("complement") || "").trim(),
+                    reference: String(formData.get("reference") || "").trim()
+                },
+                payment: payment,
+                cashChangeCents: cashChangeCents,
+                items: items,
+                subtotalCents: totalCents,
+                deliveryFeeCents: null,
+                status: "Demonstração local — não enviado"
+            };
+
+            localStorage.setItem(ordersKey, JSON.stringify(orders.concat(savedOrder)));
+            ordersWereSaved = true;
+            localStorage.removeItem(cartKey);
+        } catch (error) {
+            console.error("Não foi possível registrar a demonstração do pedido.", error);
+            if (ordersWereSaved) {
+                try {
+                    if (originalOrders === null) localStorage.removeItem(ordersKey);
+                    else localStorage.setItem(ordersKey, originalOrders);
+                } catch (rollbackError) {
+                    rollbackFailed = true;
+                    console.error("Não foi possível reverter o registro local após uma falha.", rollbackError);
+                }
+            }
+            const failureMessage = rollbackFailed
+                ? "Não foi possível concluir o registro com segurança. O carrinho foi mantido e o resumo pode ter sido salvo; verifique os dados locais antes de tentar novamente."
+                : "Não foi possível registrar o resumo neste navegador. O carrinho foi mantido; tente novamente.";
+            showMessage(message, failureMessage, "erro");
+            submitting = false;
+            if (submitButton) submitButton.disabled = false;
+            return;
+        }
+
+        updateCartCount([]);
+        if (layout) layout.hidden = true;
+        if (success) {
+            success.replaceChildren();
+            const icon = document.createElement("span");
+            icon.className = "material-symbols-outlined checkout-success-icon";
+            icon.setAttribute("aria-hidden", "true");
+            icon.textContent = "task_alt";
+            const heading = document.createElement("h2");
+            heading.textContent = "Resumo registrado neste navegador";
+            const id = document.createElement("p");
+            id.append("Identificador local: ");
+            const idValue = document.createElement("strong");
+            idValue.textContent = savedOrder.id;
+            id.appendChild(idValue);
+            const notice = document.createElement("p");
+            notice.className = "checkout-disclaimer";
+            notice.textContent = "Este é apenas um registro de demonstração. O pedido não foi enviado ao restaurante, não foi confirmado para preparo e nenhum pagamento foi processado.";
+            const link = document.createElement("a");
+            link.className = "btn-hero";
+            link.href = "./cardapio.html";
+            link.textContent = "Voltar ao cardápio";
+            success.append(icon, heading, id, notice, link);
+            success.hidden = false;
+            success.setAttribute("tabindex", "-1");
+            success.focus();
+        }
+    });
+}
+
 function updateCart(productId, action) {
     const product = getProduct(productId);
     if (!product) return false;
@@ -409,6 +641,7 @@ function initializeLogin() {
 
         submitButton.disabled = true;
         submitButton.textContent = "Entrando...";
+        let redirecting = false;
         try {
             const response = await client.auth.signInWithPassword({
                 email: document.getElementById("login-email").value.trim(),
@@ -418,15 +651,22 @@ function initializeLogin() {
                 showMessage(message, showAuthError(response.error), "erro");
                 return;
             }
+            if (!response.data || !response.data.session) {
+                showMessage(message, "Não foi possível iniciar sua sessão. Confira seus dados e tente novamente.", "erro");
+                return;
+            }
             showMessage(message, "Acesso realizado. Redirecionando...", "sucesso");
+            redirecting = true;
             window.setTimeout(function () {
                 window.location.href = "./index.html";
             }, 900);
         } catch (error) {
             showMessage(message, showAuthError(error), "erro");
         } finally {
-            submitButton.disabled = false;
-            submitButton.textContent = "Entrar";
+            if (!redirecting) {
+                submitButton.disabled = false;
+                submitButton.textContent = "Entrar";
+            }
         }
     });
 
@@ -503,6 +743,7 @@ function initializeRegistration() {
 
         submitButton.disabled = true;
         submitButton.textContent = "Criando conta...";
+        let redirecting = false;
         try {
             const response = await client.auth.signUp({
                 email: email,
@@ -513,21 +754,126 @@ function initializeRegistration() {
                 showMessage(message, showAuthError(response.error), "erro");
                 return;
             }
+            const user = response.data && response.data.user;
+            if (!user || (Array.isArray(user.identities) && user.identities.length === 0)) {
+                showMessage(message, "Não foi possível concluir o cadastro. Confira os dados ou tente acessar sua conta.", "erro");
+                return;
+            }
+
             const needsConfirmation = !response.data.session;
             showMessage(
                 message,
                 needsConfirmation
-                    ? "Cadastro iniciado. Confira seu e-mail para confirmar a conta."
-                    : "Conta criada com sucesso. Você já pode acessar o cardápio.",
+                    ? "Cadastro concluído. Confira seu e-mail para confirmar a conta. Redirecionando..."
+                    : "Conta criada com sucesso. Redirecionando...",
                 "sucesso"
             );
-            form.reset();
+            redirecting = true;
+            window.setTimeout(function () {
+                window.location.href = needsConfirmation
+                    ? "./index.html?cadastro=confirmacao"
+                    : "./index.html?cadastro=sucesso";
+            }, 900);
         } catch (error) {
             showMessage(message, showAuthError(error), "erro");
         } finally {
-            submitButton.disabled = false;
-            submitButton.textContent = "Criar conta";
+            if (!redirecting) {
+                submitButton.disabled = false;
+                submitButton.textContent = "Criar conta";
+            }
         }
+    });
+}
+
+function initializeHomeAuth() {
+    const status = document.getElementById("auth-status");
+    if (!status) return;
+
+    function showRegistrationNotice() {
+        const registrationStatus = new URLSearchParams(window.location.search).get("cadastro");
+        if (registrationStatus === "confirmacao") {
+            showMessage(status, "Cadastro concluído. Confirme seu e-mail para ativar a conta.", "sucesso");
+        } else if (registrationStatus === "sucesso") {
+            showMessage(status, "Conta criada com sucesso.", "sucesso");
+        }
+        if (registrationStatus) {
+            window.history.replaceState({}, document.title, window.location.pathname + window.location.hash);
+        }
+    }
+
+    showRegistrationNotice();
+    const client = getSupabaseClient();
+    if (!client) return;
+
+    function showAuthState(user) {
+        const registerLink = document.getElementById("account-register");
+        const loginLink = document.getElementById("account-login");
+        const mobileRegisterLink = document.getElementById("nav-register");
+        const mobileLoginLink = document.getElementById("nav-login");
+        const greeting = document.getElementById("user-greeting");
+        const logoutButton = document.getElementById("btn-logout");
+        const mobileLogoutLink = document.getElementById("nav-logout");
+
+        [registerLink, loginLink, mobileRegisterLink, mobileLoginLink].forEach(function (element) {
+            if (element) element.hidden = Boolean(user);
+        });
+        if (greeting) {
+            const metadataName = user && user.user_metadata && user.user_metadata.nome;
+            const displayName = metadataName || (user && user.email ? user.email.split("@")[0] : "");
+            greeting.textContent = displayName ? "Olá, " + displayName + "!" : "";
+            greeting.hidden = !user;
+        }
+        if (logoutButton) logoutButton.hidden = !user;
+        if (mobileLogoutLink) mobileLogoutLink.hidden = !user;
+    }
+
+    async function loadSession() {
+        try {
+            const response = await client.auth.getSession();
+            if (response.error) throw response.error;
+            showAuthState(response.data.session ? response.data.session.user : null);
+        } catch (error) {
+            console.error("Não foi possível verificar a sessão do usuário.", error);
+            showMessage(status, "Não foi possível verificar sua sessão. Atualize a página ou tente novamente.", "erro");
+        }
+    }
+
+    async function logout() {
+        const buttons = [
+            document.getElementById("btn-logout"),
+            document.getElementById("nav-logout")
+        ].filter(Boolean);
+        buttons.forEach(function (button) {
+            button.setAttribute("aria-disabled", "true");
+        });
+        try {
+            const response = await client.auth.signOut();
+            if (response.error) throw response.error;
+            showAuthState(null);
+            showMessage(status, "Você saiu da sua conta.", "sucesso");
+        } catch (error) {
+            console.error("Não foi possível encerrar a sessão.", error);
+            showMessage(status, "Não foi possível sair da conta. Tente novamente.", "erro");
+        } finally {
+            buttons.forEach(function (button) {
+                button.removeAttribute("aria-disabled");
+            });
+        }
+    }
+
+    const logoutButton = document.getElementById("btn-logout");
+    const mobileLogoutLink = document.getElementById("nav-logout");
+    if (logoutButton) logoutButton.addEventListener("click", logout);
+    if (mobileLogoutLink) {
+        mobileLogoutLink.addEventListener("click", function (event) {
+            event.preventDefault();
+            logout();
+        });
+    }
+
+    loadSession();
+    client.auth.onAuthStateChange(function (_event, session) {
+        showAuthState(session ? session.user : null);
     });
 }
 
@@ -545,6 +891,8 @@ document.addEventListener("DOMContentLoaded", function () {
     initializeSearch();
     initializeLogin();
     initializeRegistration();
+    initializeHomeAuth();
+    initializeCheckout();
 
     document.addEventListener("click", function (event) {
         const addButton = event.target.closest("[data-add-to-cart]");
@@ -563,15 +911,4 @@ document.addEventListener("DOMContentLoaded", function () {
             updateCart(cartButton.dataset.productId, cartButton.dataset.cartAction);
         }
     });
-
-    const checkoutButton = document.getElementById("checkout-button");
-    if (checkoutButton) {
-        checkoutButton.addEventListener("click", function () {
-            showMessage(
-                document.getElementById("checkout-message"),
-                "A lista e o total foram calculados localmente. Para enviar ou confirmar o pedido, é necessário conectar um backend de delivery.",
-                ""
-            );
-        });
-    }
 });

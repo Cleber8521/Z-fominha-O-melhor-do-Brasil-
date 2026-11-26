@@ -66,8 +66,9 @@
                 <a href="./cardapio.html" class="nav-link">Cardápio</a>
                 <a href="./sobre.html" class="nav-link">Sobre</a>
                 <a href="./carrinho.html" class="nav-link">Carrinho</a>
-                <a href="./cadastro.html" class="nav-link nav-link-mobile">Cadastrar conta</a>
-                <a href="./entrar.html" class="nav-link nav-link-mobile">Acessar conta</a>
+                <a href="./cadastro.html" class="nav-link nav-link-mobile" id="nav-register">Cadastrar conta</a>
+                <a href="./entrar.html" class="nav-link nav-link-mobile" id="nav-login">Acessar conta</a>
+                <a href="#" class="nav-link nav-link-mobile" id="nav-logout" hidden>Sair</a>
 
             </nav>
 
@@ -81,8 +82,11 @@
                     </button>
                 </form>
 
-                <a href="./cadastro.html" class="btn-primary">Cadastrar conta</a>
-                <a href="./entrar.html" class="btn-primary">Acessar conta</a>
+                <a href="./cadastro.html" class="btn-primary" id="account-register">Cadastrar conta</a>
+                <a href="./entrar.html" class="btn-primary" id="account-login">Acessar conta</a>
+                <span class="user-greeting" id="user-greeting" hidden></span>
+                <button type="button" class="btn-primary" id="btn-logout" hidden>Sair</button>
+                <span class="auth-status" id="auth-status" role="status" aria-live="polite" hidden></span>
                 <a href="./carrinho.html" class="header-cart" aria-label="Abrir carrinho">
                     <span class="material-symbols-outlined" aria-hidden="true">shopping_cart</span>
                     <span>Carrinho</span>
@@ -448,6 +452,8 @@
         </p>
     </footer>
 
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="./js/supabase-config.js"></script>
     <script src="./js/script.js"></script>
     <!-- Conecta o arquivo JavaScript responsável pelas interações da página -->
 

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Revise seu pedido e os dados de entrega do Zé Fominha.">
+    <title>Finalizar pedido | Zé Fominha</title>
+    <link rel="stylesheet" href="./style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined">
+</head>
+<body>
+    <header class="header">
+        <div class="header-container">
+            <a href="./index.html" class="logo">
+                <img src="./Assets/10154ccf-c654-463b-83f0-b17955331cc9.jpg" alt="Logo do Zé Fominha">
+                <span class="logo-text"><span class="logo-title">Zé Fominha</span><span class="logo-subtitle">O melhor delivery</span></span>
+            </a>
+            <nav class="main-nav" id="main-nav" aria-label="Navegação principal">
+                <a href="./index.html" class="nav-link">Início</a>
+                <a href="./cardapio.html" class="nav-link">Cardápio</a>
+                <a href="./sobre.html" class="nav-link">Sobre</a>
+                <a href="./carrinho.html" class="nav-link active" aria-current="page">Carrinho</a>
+                <a href="./cadastro.html" class="nav-link nav-link-mobile">Cadastrar conta</a>
+                <a href="./entrar.html" class="nav-link nav-link-mobile">Acessar conta</a>
+            </nav>
+            <div class="header-actions">
+                <form class="search-box" id="search-form" role="search">
+                    <input type="search" id="search-query" name="q" placeholder="Buscar no cardápio" aria-label="Buscar no cardápio">
+                    <button class="search-submit" type="submit" aria-label="Pesquisar"><span class="material-symbols-outlined" aria-hidden="true">search</span></button>
+                </form>
+                <a href="./cadastro.html" class="btn-primary">Cadastrar conta</a>
+                <a href="./entrar.html" class="btn-primary">Acessar conta</a>
+                <a href="./carrinho.html" class="header-cart" aria-label="Abrir carrinho">
+                    <span class="material-symbols-outlined" aria-hidden="true">shopping_cart</span>
+                    <span>Carrinho</span><span class="cart-count" id="cart-count" aria-live="polite">0</span>
+                </a>
+                <button type="button" id="btn-tema" class="btn-primary" aria-pressed="false" aria-label="Ativar modo escuro" title="Ativar modo escuro">🌙</button>
+                <button type="button" class="hamburguer" id="btn-menu" aria-expanded="false" aria-controls="main-nav" aria-label="Abrir menu">☰</button>
+            </div>
+        </div>
+    </header>
+    <main>
+        <section class="page-hero">
+            <div class="container">
+                <span class="page-tag">Quase lá</span>
+                <h1 class="page-title">Finalizar pedido</h1>
+                <p class="page-text">Informe os dados para revisar seu pedido de demonstração. Nenhum pedido será enviado ou confirmado pelo restaurante.</p>
+            </div>
+        </section>
+        <section class="checkout-section">
+            <div class="container">
+                <div class="checkout-empty empty-cart" id="checkout-empty" hidden>
+                    <span class="material-symbols-outlined" aria-hidden="true">shopping_basket</span>
+                    <h2>Seu carrinho está vazio</h2>
+                    <p>Adicione produtos ao carrinho antes de continuar.</p>
+                    <a class="btn-hero" href="./cardapio.html">Ver cardápio</a>
+                </div>
+                <div class="checkout-layout" id="checkout-layout" hidden>
+                    <form class="checkout-form" id="checkout-form">
+                        <section class="checkout-card">
+                            <h2>Endereço de entrega</h2>
+                            <div class="checkout-fields">
+                                <div class="form-group checkout-field-full">
+                                    <label for="delivery-name">Nome de quem recebe</label>
+                                    <input class="form-control" id="delivery-name" name="name" autocomplete="name" maxlength="100" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="delivery-phone">Telefone</label>
+                                    <input class="form-control" id="delivery-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" required aria-describedby="phone-hint">
+                                    <small class="form-hint" id="phone-hint">Informe um telefone com DDD.</small>
+                                </div>
+                                <div class="form-group">
+                                    <label for="delivery-cep">CEP</label>
+                                    <input class="form-control" id="delivery-cep" name="postalCode" autocomplete="postal-code" inputmode="numeric" pattern="[0-9]{5}-?[0-9]{3}" maxlength="9" placeholder="00000-000" required>
+                                </div>
+                                <div class="form-group checkout-field-full">
+                                    <label for="delivery-street">Rua ou avenida</label>
+                                    <input class="form-control" id="delivery-street" name="street" autocomplete="street-address" maxlength="120" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="delivery-number">Número</label>
+                                    <input class="form-control" id="delivery-number" name="number" maxlength="20" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="delivery-neighborhood">Bairro</label>
+                                    <input class="form-control" id="delivery-neighborhood" name="neighborhood" maxlength="80" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="delivery-complement">Complemento <span class="form-hint">(opcional)</span></label>
+                                    <input class="form-control" id="delivery-complement" name="complement" autocomplete="address-line2" maxlength="100">
+                                </div>
+                                <div class="form-group">
+                                    <label for="delivery-reference">Ponto de referência <span class="form-hint">(opcional)</span></label>
+                                    <input class="form-control" id="delivery-reference" name="reference" maxlength="120">
+                                </div>
+                            </div>
+                        </section>
+                        <section class="checkout-card">
+                            <h2>Forma de pagamento</h2>
+                            <p class="checkout-note">A escolha fica registrada apenas para esta demonstração. Nenhum pagamento será cobrado.</p>
+                            <fieldset class="payment-options">
+                                <legend class="visually-hidden">Escolha a forma de pagamento</legend>
+                                <label class="payment-option"><input type="radio" name="payment" value="Pix" required><span><strong>Pix</strong><small>Sem cobrança ou geração de QR Code.</small></span></label>
+                                <label class="payment-option"><input type="radio" name="payment" value="Dinheiro"><span><strong>Dinheiro</strong><small>Pagamento na entrega; informe o valor para troco se precisar.</small></span></label>
+                                <label class="payment-option"><input type="radio" name="payment" value="Cartão de crédito"><span><strong>Cartão de crédito</strong><small>Opção demonstrativa para pagamento na entrega; não informe dados do cartão.</small></span></label>
+                                <label class="payment-option"><input type="radio" name="payment" value="Cartão de débito"><span><strong>Cartão de débito</strong><small>Opção demonstrativa para pagamento na entrega; não informe dados do cartão.</small></span></label>
+                            </fieldset>
+                            <div class="form-group change-field" id="change-field" hidden>
+                                <label for="cash-change">Vai precisar de troco para quanto?</label>
+                                <input class="form-control" id="cash-change" name="cashChange" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="Ex.: 50,00">
+                                <small class="form-hint">Deixe em branco se não precisar de troco.</small>
+                            </div>
+                        </section>
+                        <p class="form-message" id="checkout-message" aria-live="polite" hidden></p>
+                        <button class="btn-form checkout-submit" id="checkout-submit" type="submit">Revisar e registrar demonstração</button>
+                        <p class="checkout-disclaimer">Esta ação registra um resumo somente neste navegador. Não envia o pedido ao restaurante, não reserva produtos e não processa pagamentos.</p>
+                    </form>
+                    <aside class="checkout-summary checkout-card" aria-labelledby="checkout-summary-title">
+                        <h2 id="checkout-summary-title">Resumo do pedido</h2>
+                        <div class="checkout-items" id="checkout-items" aria-live="polite"></div>
+                        <div class="checkout-total-row"><span>Subtotal dos itens</span><strong id="checkout-subtotal">R$ 0,00</strong></div>
+                        <div class="checkout-total-row"><span>Entrega</span><strong>Não configurada</strong></div>
+                        <p class="checkout-note">A taxa de entrega não está definida no projeto e não foi incluída no total demonstrativo.</p>
+                        <a class="continue-shopping" href="./carrinho.html">Voltar ao carrinho</a>
+                    </aside>
+                </div>
+                <section class="checkout-success checkout-card" id="checkout-success" aria-live="polite" hidden></section>
+            </div>
+        </section>
+    </main>
+    <footer class="footer">
+        <div class="container footer-container">
+            <div class="footer-brand">
+                <a href="./index.html" class="logo">
+                    <img src="./Assets/10154ccf-c654-463b-83f0-b17955331cc9.jpg" alt="Logo do Zé Fominha">
+                    <span class="logo-text"><span class="logo-title">Zé Fominha</span><span class="logo-subtitle">Matando sua fome!</span></span>
+                </a>
+            </div>
+            <div class="footer-column"><h4>Navegação</h4><ul>
+                <li><a href="./index.html">Início</a></li><li><a href="./cardapio.html">Cardápio</a></li>
+                <li><a href="./sobre.html">Sobre</a></li><li><a href="./carrinho.html">Carrinho</a></li>
+            </ul></div>
+            <div class="footer-column"><h4>Sua conta</h4><ul>
+                <li><a href="./cadastro.html">Cadastrar conta</a></li><li><a href="./entrar.html">Acessar conta</a></li>
+            </ul></div>
+            <div class="footer-column"><h4>Sobre o pedido</h4><p>Esta finalização é apenas demonstrativa. O projeto não envia pedidos nem processa pagamentos.</p></div>
+        </div>
+        <p class="footer-copy">&copy; <span id="ano"></span> Zé Fominha. Todos os direitos reservados.</p>
+    </footer>
+    <script src="./js/script.js"></script>
+</body>
+</html>

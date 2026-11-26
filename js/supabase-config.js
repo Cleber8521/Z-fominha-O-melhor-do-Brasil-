@@ -38,5 +38,3 @@ if (supabaseClient) {
 } else {
     console.error("A biblioteca do Supabase não carregou. A autenticação está indisponível.");
 }
-
-// Senha: escola-digital-livre

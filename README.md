@@ -6,10 +6,10 @@ Site responsivo feito com HTML, CSS e JavaScript para apresentar o cardápio, fi
 
 - `index.html`: página inicial e produtos em destaque.
 - `cardapio.html`: catálogo pesquisável e botões para adicionar produtos.
-- `Carrinho.html`: quantidades, remoção de itens e total local.
-- `Sobre.html`: informações e limites atuais do projeto.
+- `carrinho.html`: quantidades, remoção de itens e total local.
+- `sobre.html`: informações e limites atuais do projeto.
 - `cadastro.html` e `entrar.html`: formulários de autenticação.
-- `cursos.html` e `curso.html`: caminhos antigos que levam ao cardápio.
+- `catalogo.html` e `produto.html`: atalhos compatíveis que levam ao cardápio.
 
 ## Como executar
 
@@ -33,8 +33,10 @@ Abra `index.html` no navegador ou use uma extensão como Live Server no VS Code.
 │   └── supabase-config.js  conexão publicável do Supabase
 ├── index.html
 ├── cardapio.html
-├── Carrinho.html
-├── Sobre.html
+├── carrinho.html
+├── sobre.html
+├── catalogo.html
+├── produto.html
 ├── cadastro.html
 ├── entrar.html
 └── style.css

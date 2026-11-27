@@ -19,7 +19,6 @@
     <!-- Título exibido na aba do navegador -->
 
     <link rel="icon" href="./Assets/logo-ze-fominha.jpg" type="image/jpeg">
-    <link rel="manifest" href="./manifest.webmanifest">
     <meta name="theme-color" content="#e63924">
     <meta property="og:title" content="Zé Fominha | Delivery">
     <meta property="og:description" content="Hambúrgueres, porções e bebidas do Zé Fominha.">
@@ -72,8 +71,7 @@
                 <a href="./cardapio.html" class="nav-link">Cardápio</a>
                 <a href="./sobre.html" class="nav-link">Sobre</a>
                 <a href="./carrinho.html" class="nav-link">Carrinho</a>
-                <a href="./cadastro.html" class="nav-link nav-link-mobile" id="nav-register">Cadastrar conta</a>
-                <a href="./entrar.html" class="nav-link nav-link-mobile" id="nav-login">Acessar conta</a>
+                <a href="./entrar.html" class="nav-link nav-link-mobile" id="nav-login">Entrar</a>
                 <a href="#" class="nav-link nav-link-mobile" id="nav-logout" hidden>Sair</a>
 
             </nav>
@@ -88,8 +86,7 @@
                     </button>
                 </form>
 
-                <a href="./cadastro.html" class="btn-primary" id="account-register">Cadastrar conta</a>
-                <a href="./entrar.html" class="btn-primary" id="account-login">Acessar conta</a>
+                <a href="./entrar.html" class="btn-primary header-login" id="account-login">Entrar</a>
                 <span class="user-greeting" id="user-greeting" hidden></span>
                 <button type="button" class="btn-primary" id="btn-logout" hidden>Sair</button>
                 <span class="auth-status" id="auth-status" role="status" aria-live="polite" hidden></span>
@@ -134,6 +131,7 @@
                         aquele lanche especial que você merece.
                         Peça agora e receba no conforto da sua casa!
                     </p>
+                    <p class="restaurant-status hero-status" data-restaurant-status role="status">Horário de atendimento não informado.</p>
 
                     <div class="hero-buttons">
                         <!-- Links com aparência de botão -->
@@ -449,9 +447,9 @@
                    fa-instagram = qual ícone mostrar -->
             <div class="footer-column">
                 <h4>Restaurante</h4>
-                <p class="restaurant-status" data-restaurant-status role="status">Horário de funcionamento não configurado.</p>
-                <p>Telefone: <span data-restaurant-phone>Não configurado</span></p>
-                <p>Instagram: <span data-restaurant-instagram>Não configurado</span></p>
+                <p class="restaurant-status" data-restaurant-status role="status">Horário de atendimento não informado.</p>
+                <p>Telefone: <span data-restaurant-phone>Não informado</span></p>
+                <p>Instagram: <span data-restaurant-instagram>Não informado</span></p>
             </div>
         </div>
 

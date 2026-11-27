@@ -6,7 +6,6 @@
     <meta name="description" content="Revise seu pedido e os dados de entrega do Zé Fominha.">
     <title>Finalizar pedido | Zé Fominha</title>
     <link rel="icon" href="./Assets/logo-ze-fominha.jpg" type="image/jpeg">
-    <link rel="manifest" href="./manifest.webmanifest">
     <meta name="theme-color" content="#e63924">
     <meta property="og:title" content="Finalizar pedido | Zé Fominha">
     <meta property="og:description" content="Revise os itens e os dados de entrega do seu pedido.">
@@ -54,7 +53,7 @@
                 <span class="page-tag">Quase lá</span>
                 <h1 class="page-title">Finalizar pedido</h1>
                 <p class="page-text">Informe os dados de entrega e revise o pedido antes de encaminhar a mensagem pelo WhatsApp do estabelecimento.</p>
-                <p class="restaurant-status" data-restaurant-status role="status">Horário de funcionamento não configurado.</p>
+                <p class="restaurant-status" data-restaurant-status role="status">Horário de atendimento não informado.</p>
             </div>
         </section>
         <section class="checkout-section">
@@ -69,6 +68,13 @@
                     <form class="checkout-form" id="checkout-form">
                         <section class="checkout-card">
                             <h2>Endereço de entrega</h2>
+                            <div class="saved-address-checkout" id="saved-address-checkout" hidden>
+                                <label for="saved-address-select">Usar endereço salvo</label>
+                                <select class="form-control" id="saved-address-select">
+                                    <option value="">Preencher manualmente</option>
+                                </select>
+                                <button type="button" class="saved-address-new" id="checkout-new-address">Usar outro endereço</button>
+                            </div>
                             <div class="checkout-fields">
                                 <div class="form-group checkout-field-full">
                                     <label for="delivery-name">Nome de quem recebe</label>
@@ -119,20 +125,31 @@
                             <p class="checkout-note">O pagamento será informado na mensagem. Nenhuma cobrança será feita pelo site.</p>
                             <fieldset class="payment-options">
                                 <legend class="visually-hidden">Escolha a forma de pagamento</legend>
-                                <label class="payment-option"><input type="radio" name="payment" value="Pix" required><span><strong>Pix</strong><small>Sem cobrança ou geração de QR Code.</small></span></label>
+                                <label class="payment-option"><input type="radio" name="payment" value="Pix" required><span><strong>Pix</strong><small>Pague usando a chave informada pelo estabelecimento.</small></span></label>
                                 <label class="payment-option"><input type="radio" name="payment" value="Dinheiro"><span><strong>Dinheiro</strong><small>Pagamento na entrega; informe o valor para troco se precisar.</small></span></label>
-                                <label class="payment-option"><input type="radio" name="payment" value="Cartão de crédito"><span><strong>Cartão de crédito</strong><small>Opção demonstrativa para pagamento na entrega; não informe dados do cartão.</small></span></label>
-                                <label class="payment-option"><input type="radio" name="payment" value="Cartão de débito"><span><strong>Cartão de débito</strong><small>Opção demonstrativa para pagamento na entrega; não informe dados do cartão.</small></span></label>
+                                <label class="payment-option"><input type="radio" name="payment" value="Cartão de crédito"><span><strong>Cartão de crédito</strong><small>Pagamento na entrega, sujeito à disponibilidade do estabelecimento.</small></span></label>
+                                <label class="payment-option"><input type="radio" name="payment" value="Cartão de débito"><span><strong>Cartão de débito</strong><small>Pagamento na entrega, sujeito à disponibilidade do estabelecimento.</small></span></label>
                             </fieldset>
+                            <div class="pix-payment-info" id="pix-payment-info" hidden>
+                                <strong>Chave Pix</strong>
+                                <code id="pix-key-text">Chave Pix ainda não informada.</code>
+                                <button type="button" class="pix-copy-button" id="pix-copy-key">Copiar chave Pix</button>
+                                <small>Este site não gera cobrança nem confirma pagamentos. Realize o Pix somente depois de confirmar os dados com o estabelecimento pelo WhatsApp.</small>
+                            </div>
                             <div class="form-group change-field" id="change-field" hidden>
                                 <label for="cash-change">Vai precisar de troco para quanto?</label>
                                 <input class="form-control" id="cash-change" name="cashChange" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="Ex.: 50,00">
                                 <small class="form-hint">Deixe em branco se não precisar de troco.</small>
                             </div>
                         </section>
-                        <div class="privacy-acceptance checkout-remember" id="remember-address-row" hidden>
+                        <div class="privacy-acceptance checkout-remember" id="remember-address-row">
                             <input type="checkbox" id="remember-address">
-                            <label for="remember-address">Lembrar este endereço neste navegador para minha conta neste dispositivo.</label>
+                            <label for="remember-address">Salvar este endereço para pedidos futuros</label>
+                            <div class="checkout-save-address-fields" id="checkout-save-address-fields" hidden>
+                                <label for="checkout-address-label">Nome do endereço</label>
+                                <input type="text" class="form-control" id="checkout-address-label" maxlength="40" placeholder="Ex.: Casa">
+                                <label class="privacy-acceptance"><input type="checkbox" id="checkout-address-default"> Definir como endereço padrão</label>
+                            </div>
                         </div>
                         <p class="form-message" id="checkout-message" aria-live="polite" hidden></p>
                         <button class="btn-form checkout-submit" id="checkout-submit" type="submit">Preparar pedido para WhatsApp</button>
@@ -143,9 +160,9 @@
                         <h2 id="checkout-summary-title">Resumo do pedido</h2>
                         <div class="checkout-items" id="checkout-items" aria-live="polite"></div>
                         <div class="checkout-total-row"><span>Subtotal dos itens</span><strong id="checkout-subtotal">R$ 0,00</strong></div>
-                        <div class="checkout-total-row"><span>Entrega</span><strong id="checkout-delivery">Pendente de configuração</strong></div>
+                        <div class="checkout-total-row"><span>Entrega</span><strong id="checkout-delivery">Não informada</strong></div>
                         <div class="checkout-total-row"><span>Total</span><strong id="checkout-total">R$ 0,00</strong></div>
-                        <p class="checkout-note" id="checkout-delivery-note">As taxas e áreas de entrega precisam ser preenchidas em js/config.js.</p>
+                        <p class="checkout-note" id="checkout-delivery-note">Informe o bairro para consultar a entrega disponível.</p>
                         <a class="continue-shopping" href="./carrinho.html">Voltar ao carrinho</a>
                     </aside>
                 </div>
@@ -168,11 +185,13 @@
             <div class="footer-column"><h4>Sua conta</h4><ul>
                 <li><a href="./cadastro.html">Cadastrar conta</a></li><li><a href="./entrar.html">Acessar conta</a></li>
             </ul></div>
-            <div class="footer-column"><h4>Sobre o pedido</h4><p>O WhatsApp ainda precisa ser preenchido em js/config.js. O envio depende do cliente e a aceitação do pedido depende do restaurante.</p></div>
+            <div class="footer-column"><h4>Sobre o pedido</h4><p>Prepare sua mensagem no WhatsApp e aguarde a confirmação do estabelecimento.</p></div>
         </div>
         <p class="footer-copy">&copy; <span id="ano"></span> Zé Fominha. Todos os direitos reservados.</p>
     </footer>
     <script src="./js/config.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="./js/supabase-config.js"></script>
     <script src="./js/script.js"></script>
 </body>
 </html>

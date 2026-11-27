@@ -32,9 +32,6 @@ const supabaseClient = window.supabase
     : null;
 
 
-// Mensagem de teste: se aparecer no Console (F12), a conexão foi criada.
-if (supabaseClient) {
-    console.log("Supabase conectado.");
-} else {
+if (!supabaseClient) {
     console.error("A biblioteca do Supabase não carregou. A autenticação está indisponível.");
 }

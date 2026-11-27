@@ -17,7 +17,7 @@
     --color-success: #198754;
 
     --color-text: #202020;
-    --color-text-light: #777777;
+    --color-text-light: #666666;
 
     --color-bg: #FFFFFF;
     --color-bg-soft: #FFF9EC;
@@ -72,9 +72,93 @@ input {
 
 button:focus-visible,
 a:focus-visible,
-input:focus-visible {
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible {
     outline: 2px solid var(--color-secondary);
     outline-offset: 3px;
+}
+
+.hero-status {
+    width: fit-content;
+    margin: 18px 0 0;
+}
+
+.restaurant-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: #287a45;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.restaurant-status::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #287a45;
+    box-shadow: 0 0 0 3px rgba(40, 122, 69, 0.12);
+}
+
+.restaurant-status.closed {
+    color: #b42318;
+}
+
+.restaurant-status.closed::before {
+    background: #b42318;
+    box-shadow: 0 0 0 3px rgba(180, 35, 24, 0.12);
+}
+
+.cart-toast-container {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 1000;
+    width: min(380px, calc(100vw - 32px));
+}
+
+.cart-toast {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 12px 14px 16px;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    border-radius: 12px;
+    background: #202020;
+    color: #fff;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.24);
+    font-size: 14px;
+    animation: toast-in 180ms ease-out;
+}
+
+.cart-toast a {
+    color: #ffc107;
+    font-weight: 800;
+}
+
+.cart-toast button {
+    width: 32px;
+    height: 32px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #fff;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+@keyframes toast-in {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.mobile-cart-bar {
+    display: none;
 }
 
 .container {
@@ -2137,13 +2221,74 @@ body.escuro .user-greeting {
     border-radius: 16px 16px 0 0;
     background: #181818;
     object-fit: cover;
-    object-position: center;
+    object-position: center 42%;
 }
 
 .course-card .product-photo {
     width: calc(100% + 40px);
     height: 140px;
     margin: -20px -20px 14px;
+}
+
+@media (max-width: 768px) {
+    .mobile-cart-bar:not([hidden]) {
+        position: fixed;
+        left: 12px;
+        right: 12px;
+        bottom: max(12px, env(safe-area-inset-bottom));
+        z-index: 900;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 12px;
+        min-height: 64px;
+        padding: 9px 9px 9px 14px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 14px;
+        background: #202020;
+        color: #fff;
+        box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28);
+    }
+
+    .mobile-cart-summary {
+        display: grid;
+        min-width: 0;
+    }
+
+    .mobile-cart-count {
+        color: #d9d9d9;
+        font-size: 12px;
+    }
+
+    .mobile-cart-total {
+        overflow: hidden;
+        font-size: 15px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .mobile-cart-link {
+        min-height: 46px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0 14px;
+        border-radius: 10px;
+        background: var(--color-primary);
+        color: #202020;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    body:has(.mobile-cart-bar:not([hidden])) {
+        padding-bottom: 88px;
+    }
+
+    .cart-toast-container {
+        right: 12px;
+        bottom: max(84px, calc(env(safe-area-inset-bottom) + 76px));
+        width: calc(100vw - 24px);
+    }
 }
 
 .cart-customization,
@@ -2491,6 +2636,34 @@ body.escuro .checkout-customization {
     margin: 18px 0 0;
 }
 
+.pix-payment-info {
+    display: grid;
+    gap: 8px;
+    margin-top: 16px;
+    padding: 14px;
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    background: var(--color-bg);
+}
+
+.pix-payment-info code {
+    overflow-wrap: anywhere;
+    color: var(--color-text);
+    font-family: inherit;
+    font-size: 14px;
+}
+
+.pix-copy-button {
+    justify-self: start;
+    min-height: 40px;
+    padding: 8px 12px;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: var(--color-surface);
+    color: var(--color-text);
+    cursor: pointer;
+}
+
 .checkout-submit {
     min-height: 50px;
 }
@@ -2644,5 +2817,219 @@ body.escuro .checkout-total-row {
 
     .checkout-field-full {
         grid-column: auto;
+    }
+}
+
+.addresses-section {
+    padding: 48px 0;
+}
+
+.addresses-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr);
+    gap: 24px;
+    align-items: start;
+}
+
+.address-form-card,
+.address-list-card {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-bg);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05);
+}
+
+.address-form-card {
+    padding: 24px;
+}
+
+.address-list-card {
+    padding: 24px;
+}
+
+.address-list {
+    display: grid;
+    gap: 12px;
+    margin-top: 18px;
+}
+
+.address-card {
+    padding: 16px;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+}
+
+.address-card-default {
+    border-color: var(--color-primary-dark);
+    box-shadow: inset 3px 0 0 var(--color-primary);
+}
+
+.address-card-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.address-card-heading h3 {
+    font-size: 17px;
+}
+
+.address-default-badge {
+    padding: 4px 8px;
+    border-radius: 999px;
+    background: var(--color-primary-light);
+    color: #705600;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.address-card-details {
+    display: grid;
+    gap: 4px;
+    margin: 12px 0;
+    color: var(--color-text-light);
+    font-size: 14px;
+}
+
+.address-card-actions,
+.address-form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.address-action {
+    min-height: 40px;
+    padding: 8px 12px;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: var(--color-bg);
+    color: var(--color-text);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.address-action-primary {
+    border-color: var(--color-primary);
+}
+
+.address-action-danger {
+    color: #a82a1c;
+}
+
+.address-form-actions .btn-form,
+.address-form-actions .btn-hero-outline {
+    min-height: 44px;
+}
+
+.address-delete-dialog {
+    width: min(440px, calc(100% - 32px));
+    margin: auto;
+    padding: 24px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-bg);
+    color: var(--color-text);
+}
+
+.address-delete-dialog::backdrop {
+    background: rgba(0, 0, 0, 0.55);
+}
+
+.address-delete-dialog h2 {
+    margin-bottom: 8px;
+}
+
+.address-delete-dialog p {
+    margin-bottom: 18px;
+    color: var(--color-text-light);
+}
+
+.address-delete-confirm {
+    background: #a82a1c;
+}
+
+.saved-address-checkout {
+    display: grid;
+    gap: 8px;
+    margin-bottom: 18px;
+}
+
+.saved-address-new {
+    justify-self: start;
+    border: 0;
+    background: transparent;
+    color: var(--color-secondary);
+    font: inherit;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.checkout-save-address-fields {
+    display: grid;
+    gap: 8px;
+    width: 100%;
+    margin-top: 10px;
+}
+
+.empty-addresses {
+    padding: 18px;
+    border: 1px dashed var(--color-border);
+    border-radius: 10px;
+    color: var(--color-text-light);
+}
+
+@media (max-width: 900px) {
+    .addresses-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 480px) {
+    .addresses-section {
+        padding: 24px 0;
+    }
+
+    .address-form-card,
+    .address-list-card {
+        padding: 16px;
+    }
+
+    .address-card-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .address-action-primary {
+        grid-column: 1 / -1;
+    }
+
+    .address-form-actions {
+        display: grid;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+    }
+
+    .btn-hero:hover .material-symbols-outlined,
+    .course-card:hover,
+    .product-card:hover,
+    .carousel-btn:hover,
+    .social-links a:hover {
+        transform: none;
     }
 }

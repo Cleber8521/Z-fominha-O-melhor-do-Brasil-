@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Gerencie os endereços de entrega do Zé Fominha.">
+    <title>Meus endereços | Zé Fominha</title>
+    <link rel="icon" href="./Assets/logo-ze-fominha.jpg" type="image/jpeg">
+    <meta name="theme-color" content="#e63924">
+    <link rel="stylesheet" href="./style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined">
+</head>
+<body>
+    <header class="header">
+        <div class="header-container">
+            <a href="./index.html" class="logo">
+                <img src="./Assets/logo-ze-fominha.jpg" alt="Logo do Zé Fominha">
+                <span class="logo-text"><span class="logo-title">Zé Fominha</span><span class="logo-subtitle">O melhor delivery</span></span>
+            </a>
+            <nav class="main-nav" id="main-nav" aria-label="Navegação principal">
+                <a href="./index.html" class="nav-link">Início</a>
+                <a href="./cardapio.html" class="nav-link">Cardápio</a>
+                <a href="./sobre.html" class="nav-link">Sobre</a>
+                <a href="./carrinho.html" class="nav-link">Carrinho</a>
+            </nav>
+            <div class="header-actions">
+                <a href="./carrinho.html" class="header-cart" aria-label="Abrir carrinho">
+                    <span class="material-symbols-outlined" aria-hidden="true">shopping_cart</span>
+                    <span>Carrinho</span><span class="cart-count" id="cart-count" aria-live="polite">0</span>
+                </a>
+                <button type="button" id="btn-tema" class="btn-primary" aria-pressed="false" aria-label="Ativar modo escuro">🌙</button>
+                <button type="button" class="hamburguer" id="btn-menu" aria-expanded="false" aria-controls="main-nav" aria-label="Abrir menu">☰</button>
+            </div>
+        </div>
+    </header>
+    <main>
+        <section class="page-hero">
+            <div class="container">
+                <span class="page-tag">Sua conta</span>
+                <h1 class="page-title">Meus endereços</h1>
+                <p class="page-text">Salve seus locais de entrega e escolha um endereço padrão.</p>
+            </div>
+        </section>
+        <section class="addresses-section">
+            <div class="container addresses-layout">
+                <section class="checkout-card address-form-card" aria-labelledby="address-form-title">
+                    <h2 id="address-form-title">Novo endereço</h2>
+                    <form id="address-form" novalidate>
+                        <div class="checkout-fields">
+                            <div class="form-group checkout-field-full"><label for="address-label">Nome do endereço</label><input class="form-control" id="address-label" maxlength="40" placeholder="Ex.: Casa" required></div>
+                            <div class="form-group"><label for="address-name">Nome do destinatário</label><input class="form-control" id="address-name" autocomplete="name" maxlength="100" required></div>
+                            <div class="form-group"><label for="address-phone">Telefone</label><input class="form-control" id="address-phone" type="tel" autocomplete="tel" maxlength="20" required></div>
+                            <div class="form-group"><label for="address-postal">CEP</label><input class="form-control" id="address-postal" autocomplete="postal-code" inputmode="numeric" maxlength="9" placeholder="00000-000" required></div>
+                            <div class="form-group checkout-field-full"><label for="address-street">Rua ou avenida</label><input class="form-control" id="address-street" autocomplete="street-address" maxlength="120" required></div>
+                            <div class="form-group"><label for="address-number">Número</label><input class="form-control" id="address-number" maxlength="20" required></div>
+                            <div class="form-group"><label for="address-neighborhood">Bairro</label><input class="form-control" id="address-neighborhood" maxlength="80" required></div>
+                            <div class="form-group"><label for="address-city">Cidade</label><input class="form-control" id="address-city" maxlength="80" required></div>
+                            <div class="form-group"><label for="address-state">Estado (UF)</label><input class="form-control" id="address-state" maxlength="2" required></div>
+                            <div class="form-group"><label for="address-complement">Complemento <span class="form-hint">(opcional)</span></label><input class="form-control" id="address-complement" maxlength="100"></div>
+                            <div class="form-group checkout-field-full"><label for="address-reference">Ponto de referência <span class="form-hint">(opcional)</span></label><input class="form-control" id="address-reference" maxlength="120"></div>
+                        </div>
+                        <label class="privacy-acceptance"><input type="checkbox" id="address-default"> Definir como endereço padrão</label>
+                        <p class="form-message" id="address-message" aria-live="polite" hidden></p>
+                        <div class="address-form-actions">
+                            <button type="submit" class="btn-form" id="address-submit">Salvar endereço</button>
+                            <button type="button" class="btn-hero-outline" id="address-cancel" hidden>Cancelar edição</button>
+                        </div>
+                    </form>
+                </section>
+                <section class="address-list-card" aria-labelledby="address-list-title">
+                    <h2 id="address-list-title">Endereços salvos</h2>
+                    <div class="address-list" id="address-list" aria-live="polite"></div>
+                </section>
+            </div>
+        </section>
+    </main>
+    <dialog class="address-delete-dialog" id="address-delete-dialog" aria-labelledby="address-delete-title">
+        <form method="dialog">
+            <h2 id="address-delete-title">Excluir endereço?</h2>
+            <p id="address-delete-text">Esta ação não poderá ser desfeita.</p>
+            <div class="address-form-actions">
+                <button type="button" class="btn-hero-outline" id="address-delete-cancel">Cancelar</button>
+                <button type="button" class="btn-form address-delete-confirm" id="address-delete-confirm">Excluir</button>
+            </div>
+        </form>
+    </dialog>
+    <footer class="footer">
+        <div class="container footer-container">
+            <div class="footer-brand"><a href="./index.html" class="logo"><img src="./Assets/logo-ze-fominha.jpg" alt="Logo do Zé Fominha"><span class="logo-text"><span class="logo-title">Zé Fominha</span><span class="logo-subtitle">Matando sua fome!</span></span></a></div>
+            <div class="footer-column"><h4>Navegação</h4><ul><li><a href="./index.html">Início</a></li><li><a href="./cardapio.html">Cardápio</a></li><li><a href="./sobre.html">Sobre</a></li><li><a href="./privacidade.html">Privacidade</a></li></ul></div>
+        </div>
+        <p class="footer-copy">&copy; <span id="ano"></span> Zé Fominha. Todos os direitos reservados.</p>
+    </footer>
+    <script src="./js/config.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="./js/supabase-config.js"></script>
+    <script src="./js/script.js"></script>
+</body>
+</html>

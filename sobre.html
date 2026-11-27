@@ -3,13 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Conheça o projeto de delivery Zé Fominha.">
+    <meta name="description" content="Conheça o Zé Fominha e os detalhes do atendimento.">
     <title>Sobre | Zé Fominha</title>
     <link rel="icon" href="./Assets/logo-ze-fominha.jpg" type="image/jpeg">
-    <link rel="manifest" href="./manifest.webmanifest">
     <meta name="theme-color" content="#e63924">
     <meta property="og:title" content="Sobre | Zé Fominha">
-    <meta property="og:description" content="Conheça o projeto de delivery Zé Fominha.">
+    <meta property="og:description" content="Conheça o Zé Fominha e os detalhes do atendimento.">
     <meta property="og:type" content="website">
     <link rel="stylesheet" href="./style.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -53,7 +52,7 @@
             <div class="container">
                 <span class="page-tag">Sobre nós</span>
                 <h1 class="page-title">O sabor do Zé Fominha</h1>
-                <p class="page-text">Um projeto de delivery com lanches, porções e bebidas para matar a fome.</p>
+                <p class="page-text">Lanches, porções e bebidas para matar a fome.</p>
             </div>
         </section>
         <section class="about-section">
@@ -61,7 +60,7 @@
                 <div>
                     <h2 class="section-title">Comida boa, pedido simples</h2>
                     <p>O Zé Fominha reúne um cardápio de lanches e acompanhamentos em uma experiência simples: escolha os itens, ajuste as quantidades e confira o total antes de continuar.</p>
-                    <p>Os produtos e preços exibidos foram organizados a partir do cardápio fornecido. O carrinho fica neste navegador; quando os dados comerciais estiverem configurados, o checkout prepara uma mensagem para o WhatsApp sem confirmar o pedido.</p>
+                    <p>Os produtos e preços exibidos são apresentados para facilitar seu pedido. O carrinho fica neste navegador e o checkout prepara uma mensagem para o WhatsApp sem confirmar o pedido automaticamente.</p>
                     <a class="btn-hero" href="./cardapio.html">Conhecer o cardápio</a>
                 </div>
                 <img src="./Assets/cardapio-ilustrado.png" alt="Ilustração do cardápio do Zé Fominha" loading="lazy">
@@ -70,13 +69,13 @@
         <section class="why" id="atendimento">
             <div class="container">
                 <h2 class="section-title">Sobre o atendimento</h2>
-                <p class="about-note">Os horários, a área e as taxas de entrega e o canal de atendimento precisam ser configurados antes do uso comercial. A abertura do WhatsApp não confirma que o restaurante recebeu ou aceitou um pedido.</p>
-                <div class="restaurant-status" data-restaurant-status role="status">Horário de funcionamento não configurado.</div>
+                <p class="about-note">Consulte o status abaixo antes de fazer seu pedido. Abrir o WhatsApp não confirma que o estabelecimento recebeu ou aceitou o pedido.</p>
+                <div class="restaurant-status" data-restaurant-status role="status">Horário de atendimento não informado.</div>
                 <dl class="restaurant-details">
-                    <div><dt>Telefone</dt><dd data-restaurant-phone>Não configurado</dd></div>
-                    <div><dt>Endereço</dt><dd data-restaurant-address>Não configurado</dd></div>
-                    <div><dt>Instagram</dt><dd data-restaurant-instagram>Não configurado</dd></div>
-                    <div><dt>Contato</dt><dd data-restaurant-contact>Não configurado</dd></div>
+                    <div><dt>Telefone</dt><dd data-restaurant-phone>Não informado</dd></div>
+                    <div><dt>Endereço</dt><dd data-restaurant-address>Não informado</dd></div>
+                    <div><dt>Instagram</dt><dd data-restaurant-instagram>Não informado</dd></div>
+                    <div><dt>Contato</dt><dd data-restaurant-contact>Não informado</dd></div>
                 </dl>
             </div>
         </section>
@@ -103,6 +102,8 @@
         <p class="footer-copy">&copy; <span id="ano"></span> Zé Fominha. Todos os direitos reservados.</p>
     </footer>
     <script src="./js/config.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="./js/supabase-config.js"></script>
     <script src="./js/script.js"></script>
 </body>
 </html>

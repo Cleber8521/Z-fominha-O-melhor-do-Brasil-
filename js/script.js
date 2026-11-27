@@ -34,14 +34,102 @@ const products = [
 
 const cartKey = "ze-fominha-cart-v1";
 const themeKey = "ze-fominha-theme";
-const ordersKey = "ze-fominha-demo-orders-v1";
 const addressKey = "ze-fominha-address-v1";
+const addressesKey = "ze-fominha-addresses-v1";
 const catalogCategories = ["Hambúrguer", "Combo", "Porção", "Hot dog", "Bebida"];
 let activeCategory = "Todos";
 let activeSearch = "";
+let currentAddressUserId = null;
 
 function formatPrice(value) {
     return new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(value);
+}
+
+function getAddressStorageKey() {
+    return addressesKey + ":" + (currentAddressUserId || "guest");
+}
+
+function normalizeAddress(address) {
+    if (!address || typeof address !== "object") return null;
+    const fields = ["label", "name", "phone", "postalCode", "street", "number", "neighborhood", "city", "state", "complement", "reference"];
+    const normalized = { id: typeof address.id === "string" ? address.id : "", isDefault: Boolean(address.isDefault) };
+    fields.forEach(function (field) {
+        normalized[field] = typeof address[field] === "string" ? address[field].trim().slice(0, field === "reference" || field === "complement" ? 120 : 100) : "";
+    });
+    normalized.postalCode = normalized.postalCode.replace(/\D/g, "").slice(0, 8);
+    normalized.phone = normalized.phone.replace(/\D/g, "").slice(0, 11);
+    normalized.state = normalized.state.toUpperCase().slice(0, 2);
+    const required = ["name", "phone", "postalCode", "street", "number", "neighborhood", "city", "state"];
+    if (required.some(function (field) { return !normalized[field]; })) return null;
+    if (normalized.postalCode.length !== 8 || normalized.phone.length < 10 || normalized.state.length !== 2) return null;
+    return normalized;
+}
+
+function loadAddresses() {
+    try {
+        let parsed = JSON.parse(localStorage.getItem(getAddressStorageKey()) || "[]");
+        if (!Array.isArray(parsed)) parsed = [];
+        if (!parsed.length) {
+            const legacy = JSON.parse(localStorage.getItem(addressKey + ":" + (currentAddressUserId || "guest")) || "null");
+            if (legacy && typeof legacy === "object") {
+                parsed = [{
+                    id: "address-migrated",
+                    label: "Meu endereço",
+                    name: legacy.name || "",
+                    phone: legacy.phone || "",
+                    postalCode: legacy.postalCode || "",
+                    street: legacy.street || "",
+                    number: legacy.number || "",
+                    neighborhood: legacy.neighborhood || "",
+                    city: legacy.city || "",
+                    state: legacy.state || "",
+                    complement: legacy.complement || "",
+                    reference: legacy.reference || "",
+                    isDefault: true
+                }];
+            }
+        }
+        if (!Array.isArray(parsed)) return [];
+        const valid = parsed.map(normalizeAddress).filter(Boolean);
+        const defaults = valid.filter(function (address) { return address.isDefault; });
+        if (defaults.length > 1) {
+            valid.forEach(function (address, index) { address.isDefault = index === valid.indexOf(defaults[0]); });
+        } else if (!defaults.length && valid.length) {
+            valid[0].isDefault = true;
+        }
+        valid.forEach(function (address) {
+            if (!address.id) address.id = "address-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
+        });
+        return valid;
+    } catch (error) {
+        console.error("Não foi possível carregar os endereços salvos.", error);
+        return [];
+    }
+}
+
+function saveAddresses(addresses) {
+    const normalized = addresses.map(normalizeAddress).filter(Boolean);
+    const defaults = normalized.filter(function (address) { return address.isDefault; });
+    normalized.forEach(function (address) { address.isDefault = Boolean(defaults[0] && address.id === defaults[0].id); });
+    if (!normalized.some(function (address) { return address.isDefault; }) && normalized.length) normalized[0].isDefault = true;
+    try {
+        localStorage.setItem(getAddressStorageKey(), JSON.stringify(normalized));
+        return true;
+    } catch (error) {
+        console.error("Não foi possível salvar os endereços neste navegador.", error);
+        return false;
+    }
+}
+
+function findAddressDuplicate(addresses, address, excludedId) {
+    const signature = function (item) {
+        return [item.postalCode, item.street, item.number, item.neighborhood, item.city, item.state, item.complement]
+            .join("|").toLocaleLowerCase("pt-BR");
+    };
+    const target = signature(address);
+    return addresses.some(function (item) {
+        return item.id !== excludedId && signature(item) === target;
+    });
 }
 
 function getProduct(id) {
@@ -295,6 +383,81 @@ function updateCartCount(cart) {
     document.querySelectorAll(".cart-count").forEach(function (element) {
         element.textContent = String(count);
     });
+    updateMobileCartBar(cart);
+}
+
+function getCartTotalCents(cart) {
+    return cart.reduce(function (total, item) {
+        return total + getUnitPriceCents(item) * item.quantity;
+    }, 0);
+}
+
+function ensureMobileCartBar() {
+    let bar = document.getElementById("mobile-cart-bar");
+    if (bar) return bar;
+    bar = document.createElement("aside");
+    bar.id = "mobile-cart-bar";
+    bar.className = "mobile-cart-bar";
+    bar.setAttribute("aria-label", "Resumo rápido do carrinho");
+    const summary = document.createElement("div");
+    summary.className = "mobile-cart-summary";
+    const count = document.createElement("span");
+    count.className = "mobile-cart-count";
+    const total = document.createElement("strong");
+    total.className = "mobile-cart-total";
+    summary.append(count, total);
+    const link = document.createElement("a");
+    link.className = "mobile-cart-link";
+    link.href = "./carrinho.html";
+    link.textContent = "Ver carrinho";
+    bar.append(summary, link);
+    document.body.appendChild(bar);
+    return bar;
+}
+
+function updateMobileCartBar(cart) {
+    const bar = ensureMobileCartBar();
+    const count = cart.reduce(function (total, item) { return total + item.quantity; }, 0);
+    const countElement = bar.querySelector(".mobile-cart-count");
+    const totalElement = bar.querySelector(".mobile-cart-total");
+    bar.hidden = count === 0;
+    if (countElement) countElement.textContent = count === 1 ? "1 item" : count + " itens";
+    if (totalElement) {
+        totalElement.textContent = hasUnpricedComboDrink(cart)
+            ? "Subtotal pendente"
+            : formatPrice(getCartTotalCents(cart) / 100);
+    }
+}
+
+function showCartToast(productName) {
+    let container = document.getElementById("cart-toast-container");
+    if (!container) {
+        container = document.createElement("div");
+        container.id = "cart-toast-container";
+        container.className = "cart-toast-container";
+        container.setAttribute("aria-live", "polite");
+        container.setAttribute("aria-label", "Notificação do carrinho");
+        document.body.appendChild(container);
+    }
+    container.replaceChildren();
+    const toast = document.createElement("div");
+    toast.className = "cart-toast";
+    toast.setAttribute("role", "status");
+    const message = document.createElement("span");
+    message.textContent = productName + " adicionado ao carrinho";
+    const link = document.createElement("a");
+    link.href = "./carrinho.html";
+    link.textContent = "Ver carrinho";
+    const close = document.createElement("button");
+    close.type = "button";
+    close.setAttribute("aria-label", "Fechar notificação");
+    close.textContent = "×";
+    close.addEventListener("click", function () { toast.remove(); });
+    toast.append(message, link, close);
+    container.appendChild(toast);
+    window.setTimeout(function () {
+        if (toast.isConnected) toast.remove();
+    }, 5000);
 }
 
 function renderCart() {
@@ -381,7 +544,7 @@ function renderCart() {
     });
 
     const totalElement = document.getElementById("cart-total");
-    if (totalElement) totalElement.textContent = pricingPending ? "Pendente de configuração" : formatPrice(totalCents / 100);
+    if (totalElement) totalElement.textContent = pricingPending ? "Bebida não informada" : formatPrice(totalCents / 100);
     const totalLabel = document.getElementById("cart-total-label");
     if (totalLabel) totalLabel.textContent = pricingPending ? "Subtotal parcial" : "Total dos itens";
 }
@@ -466,7 +629,7 @@ function openProductCustomizer(productId) {
         drinkLabel.appendChild(select);
         const drinkHint = document.createElement("small");
         drinkHint.className = "form-hint";
-        drinkHint.textContent = "Configure em js/config.js o valor incluído para calcular corretamente eventual diferença de preço.";
+        drinkHint.textContent = "A diferença de preço da bebida será calculada quando a opção estiver disponível.";
         drinkField = drinkLabel;
         drinkField.appendChild(drinkHint);
     }
@@ -494,7 +657,7 @@ function openProductCustomizer(productId) {
         const hasDrink = Boolean(drinkField && drinkField.querySelector("select").value);
         pricePreview.textContent = "Preço por unidade: " + formatPrice(basePrice / 100)
             + (hasDrink && !Number.isSafeInteger(restaurantConfig.productPricing.comboIncludedDrinkCents)
-                ? " — diferença da bebida pendente de configuração"
+                ? " — diferença da bebida indisponível"
                 : "");
     };
     addons.addEventListener("change", updatePricePreview);
@@ -527,7 +690,10 @@ function openProductCustomizer(productId) {
             notes: notes.value.trim(),
             drinkId: drinkField ? drinkField.querySelector("select").value : ""
         };
-        if (updateCart(product.id, "add", options)) dialog.close();
+        if (updateCart(product.id, "add", options)) {
+            dialog.close();
+            showCartToast(product.name);
+        }
     });
     dialog.appendChild(form);
     if (typeof dialog.showModal === "function") dialog.showModal();
@@ -576,21 +742,21 @@ function getRestaurantStatus(date) {
 function initializeRestaurantInfo() {
     const config = restaurantConfig || {};
     document.querySelectorAll("[data-restaurant-phone]").forEach(function (element) {
-        element.textContent = config.phone || "Não configurado";
+        element.textContent = config.phone || "Não informado";
     });
     document.querySelectorAll("[data-restaurant-address]").forEach(function (element) {
-        element.textContent = config.address || "Não configurado";
+        element.textContent = config.address || "Não informado";
     });
     document.querySelectorAll("[data-restaurant-instagram]").forEach(function (element) {
-        element.textContent = config.instagramUrl || "Não configurado";
+        element.textContent = config.instagramUrl || "Não informado";
     });
     document.querySelectorAll("[data-restaurant-contact]").forEach(function (element) {
-        element.textContent = config.contactEmail || "Não configurado";
+        element.textContent = config.contactEmail || "Não informado";
     });
     document.querySelectorAll("[data-restaurant-status]").forEach(function (element) {
         const open = getRestaurantStatus(new Date());
         element.textContent = open === null
-            ? "Horário de funcionamento não configurado."
+            ? "Horário de atendimento não informado."
             : open ? "Aberto agora." : "Fechado no momento. Novos pedidos estão bloqueados.";
         element.classList.toggle("closed", open === false);
     });
@@ -640,7 +806,7 @@ function renderCheckout() {
         }
     });
     const subtotal = document.getElementById("checkout-subtotal");
-    if (subtotal) subtotal.textContent = pricingPending ? "Pendente de configuração" : formatPrice(subtotalCents / 100);
+    if (subtotal) subtotal.textContent = pricingPending ? "Bebida não informada" : formatPrice(subtotalCents / 100);
     updateDeliverySummary(subtotalCents, pricingPending);
 }
 
@@ -650,17 +816,17 @@ function updateDeliverySummary(subtotalCents, pricingPending) {
     const fee = document.getElementById("checkout-delivery");
     const total = document.getElementById("checkout-total");
     const note = document.getElementById("checkout-delivery-note");
-    if (fee) fee.textContent = quote.configured && quote.supported ? formatPrice(quote.feeCents / 100) : "Pendente de configuração";
+    if (fee) fee.textContent = quote.configured && quote.supported ? formatPrice(quote.feeCents / 100) : "Não informado";
     if (total) total.textContent = !pricingPending && quote.configured && quote.supported ? formatPrice((subtotalCents + quote.feeCents) / 100) : "Indisponível";
     if (note) note.textContent = pricingPending
-        ? "Configure o valor do refrigerante já incluído no combo em js/config.js para calcular a diferença da bebida escolhida."
+        ? "A opção de bebida deste combo ainda não está disponível para cálculo."
         : !quote.supported
         ? "O bairro informado não está entre as áreas de entrega configuradas."
         : !quote.configured
-            ? "Configure a taxa fixa ou as taxas por bairro em js/config.js antes de aceitar pedidos."
+            ? "A entrega ainda não está disponível para este endereço."
             : quote.amountMissingCents > 0
                 ? "Pedido mínimo: " + formatPrice(quote.minimumOrderCents / 100) + ". Faltam " + formatPrice(quote.amountMissingCents / 100) + "."
-                : "Taxa conforme configuração em js/config.js. O pedido depende da aceitação do estabelecimento.";
+                : "Taxa de entrega conforme atendimento do estabelecimento.";
 }
 
 function initializeCheckout() {
@@ -735,30 +901,137 @@ function initializeCheckout() {
             const isCash = input.checked && input.value === "Dinheiro";
             if (changeField) changeField.hidden = !isCash;
             if (cashInput && !isCash) cashInput.value = "";
+            const pixInfo = document.getElementById("pix-payment-info");
+            if (pixInfo) {
+                pixInfo.hidden = !(input.checked && input.value === "Pix");
+            }
         });
     });
 
     const client = getSupabaseClient();
     const remember = document.getElementById("remember-address");
-    if (client && remember) {
-        const rememberRow = document.getElementById("remember-address-row");
+    const saveAddressFields = document.getElementById("checkout-save-address-fields");
+    const addressLabel = document.getElementById("checkout-address-label");
+    const addressDefault = document.getElementById("checkout-address-default");
+    if (remember && saveAddressFields) {
+        remember.addEventListener("change", function () {
+            saveAddressFields.hidden = !remember.checked;
+            if (remember.checked && addressLabel) addressLabel.required = true;
+        });
+    }
+    const savedAddressContainer = document.getElementById("saved-address-checkout");
+    const savedAddressSelect = document.getElementById("saved-address-select");
+    const newAddressButton = document.getElementById("checkout-new-address");
+
+    function fillAddressFields(address) {
+        if (!address) return;
+        const mapping = {
+            name: "delivery-name",
+            phone: "delivery-phone",
+            postalCode: "delivery-cep",
+            street: "delivery-street",
+            number: "delivery-number",
+            neighborhood: "delivery-neighborhood",
+            city: "delivery-city",
+            state: "delivery-state",
+            complement: "delivery-complement",
+            reference: "delivery-reference"
+        };
+        Object.keys(mapping).forEach(function (field) {
+            const input = document.getElementById(mapping[field]);
+            if (input) input.value = address[field] || "";
+        });
+        const phoneField = document.getElementById("delivery-phone");
+        if (phoneField) {
+            const digits = String(address.phone || "").replace(/\D/g, "").slice(0, 11);
+            phoneField.value = digits.length <= 10
+                ? digits.replace(/(\d{2})(\d{0,4})(\d{0,4})/, function (_match, area, first, last) {
+                    return "(" + area + ")" + (first ? " " + first : "") + (last ? "-" + last : "");
+                })
+                : digits.replace(/(\d{2})(\d{0,5})(\d{0,4})/, function (_match, area, first, last) {
+                    return "(" + area + ")" + (first ? " " + first : "") + (last ? "-" + last : "");
+                });
+        }
+        const postalField = document.getElementById("delivery-cep");
+        if (postalField) {
+            const digits = String(address.postalCode || "").replace(/\D/g, "").slice(0, 8);
+            postalField.value = digits.length > 5 ? digits.slice(0, 5) + "-" + digits.slice(5) : digits;
+        }
+        renderCheckout();
+    }
+
+    function setupSavedAddresses(addresses) {
+        if (!savedAddressSelect) return;
+        savedAddressSelect.replaceChildren();
+        const manual = document.createElement("option");
+        manual.value = "";
+        manual.textContent = "Preencher manualmente";
+        savedAddressSelect.appendChild(manual);
+        addresses.forEach(function (address) {
+            const option = document.createElement("option");
+            option.value = address.id;
+            option.textContent = (address.label || "Endereço") + (address.isDefault ? " — Padrão" : "") + " — " + address.street + ", " + address.number;
+            savedAddressSelect.appendChild(option);
+        });
+        if (savedAddressContainer) savedAddressContainer.hidden = addresses.length === 0;
+        const defaultAddress = addresses.find(function (address) { return address.isDefault; }) || addresses[0];
+        if (defaultAddress) {
+            savedAddressSelect.value = defaultAddress.id;
+            fillAddressFields(defaultAddress);
+        }
+    }
+
+    if (savedAddressSelect) {
+        savedAddressSelect.addEventListener("change", function () {
+            const address = loadAddresses().find(function (item) { return item.id === savedAddressSelect.value; });
+            if (address) fillAddressFields(address);
+        });
+    }
+    if (newAddressButton) {
+        newAddressButton.addEventListener("click", function () {
+            if (savedAddressSelect) savedAddressSelect.value = "";
+            ["delivery-name", "delivery-phone", "delivery-cep", "delivery-street", "delivery-number", "delivery-neighborhood", "delivery-city", "delivery-state", "delivery-complement", "delivery-reference"].forEach(function (id) {
+                const input = document.getElementById(id);
+                if (input) input.value = "";
+            });
+            const nameInput = document.getElementById("delivery-name");
+            if (nameInput) nameInput.focus();
+            renderCheckout();
+        });
+    }
+    const pixCopyButton = document.getElementById("pix-copy-key");
+    const pixKeyText = document.getElementById("pix-key-text");
+    if (pixKeyText) {
+        const pixKey = String(restaurantConfig.pixKey || "").trim();
+        pixKeyText.textContent = pixKey || "Chave Pix ainda não informada.";
+    }
+    if (pixCopyButton) {
+        pixCopyButton.disabled = !String(restaurantConfig.pixKey || "").trim();
+        pixCopyButton.addEventListener("click", async function () {
+            const pixKey = String(restaurantConfig.pixKey || "").trim();
+            if (!pixKey) return;
+            try {
+                await navigator.clipboard.writeText(pixKey);
+                pixCopyButton.textContent = "Chave copiada";
+            } catch (error) {
+                showMessage(message, "Não foi possível copiar automaticamente. Selecione e copie a chave exibida.", "erro");
+            }
+            window.setTimeout(function () {
+                pixCopyButton.textContent = "Copiar chave Pix";
+            }, 2000);
+        });
+    }
+    if (client) {
         client.auth.getUser().then(function (response) {
             const user = response.data && response.data.user;
-            if (response.error || !user) return;
-            if (rememberRow) rememberRow.hidden = false;
-            try {
-                const saved = JSON.parse(localStorage.getItem(addressKey + ":" + user.id) || "null");
-                if (!saved) return;
-                ["name", "phone", "postalCode", "street", "number", "neighborhood", "city", "state"].forEach(function (name) {
-                    const field = form.elements.namedItem(name);
-                    if (field && !field.value && typeof saved[name] === "string") field.value = saved[name];
-                });
-            } catch (error) {
-                console.error("Não foi possível recuperar o endereço salvo.", error);
-            }
-        }).catch(function (error) {
-            console.error("Não foi possível verificar a conta para recuperar o endereço.", error);
+            currentAddressUserId = response.error || !user ? null : user.id;
+            setupSavedAddresses(loadAddresses());
+        }).catch(function () {
+            currentAddressUserId = null;
+            setupSavedAddresses(loadAddresses());
         });
+    } else {
+        setupSavedAddresses(loadAddresses());
     }
 
     window.addEventListener("storage", function (event) {
@@ -797,6 +1070,10 @@ function initializeCheckout() {
             showMessage(message, "Escolha uma forma de pagamento válida.", "erro");
             return;
         }
+        if (payment === "Pix" && !String(restaurantConfig.pixKey || "").trim()) {
+            showMessage(message, "A chave Pix ainda não está disponível. Escolha outra forma de pagamento.", "erro");
+            return;
+        }
         const items = [];
         for (const item of cart) {
             const product = getProduct(item.id);
@@ -813,7 +1090,7 @@ function initializeCheckout() {
             });
         }
         if (hasUnpricedComboDrink(cart)) {
-            showMessage(message, "O preço incluído para bebida do combo não está configurado. Preencha productPricing.comboIncludedDrinkCents em js/config.js.", "erro");
+            showMessage(message, "A opção de bebida deste combo ainda não está disponível para cálculo.", "erro");
             return;
         }
         const subtotalCents = items.reduce(function (total, item) {
@@ -821,7 +1098,7 @@ function initializeCheckout() {
         }, 0);
         const quote = getDeliveryQuote(String(formData.get("neighborhood") || ""), subtotalCents);
         if (!quote.configured) {
-            showMessage(message, "Configure uma taxa fixa ou taxas por bairro em js/config.js antes de aceitar pedidos.", "erro");
+            showMessage(message, "A entrega ainda não está disponível para este endereço.", "erro");
             return;
         }
         if (!quote.supported) {
@@ -847,7 +1124,7 @@ function initializeCheckout() {
         const configuredDigits = String(restaurantConfig.whatsappNumber || "").replace(/\D/g, "");
         const whatsappNumber = configuredDigits.startsWith("55") ? configuredDigits : "55" + configuredDigits;
         if (!/^\d{12,13}$/.test(whatsappNumber)) {
-            showMessage(message, "Configure o WhatsApp do estabelecimento (DDD e número, sem o código do país) em js/config.js.", "erro");
+            showMessage(message, "O atendimento pelo WhatsApp ainda não está disponível.", "erro");
             return;
         }
 
@@ -883,6 +1160,9 @@ function initializeCheckout() {
             itemLines.join("\n"),
             "",
             "Pagamento: " + payment + (cashChangeCents ? " (troco para " + formatPrice(cashChangeCents / 100) + ")" : ""),
+            ...(payment === "Pix"
+                ? ["Chave Pix: " + (String(restaurantConfig.pixKey || "").trim() || "Ainda não informada")]
+                : []),
             "Subtotal: " + formatPrice(subtotalCents / 100),
             "Entrega: " + formatPrice(quote.feeCents / 100),
             "Total: " + formatPrice(totalCents / 100),
@@ -892,45 +1172,50 @@ function initializeCheckout() {
         const whatsappUrl = "https://wa.me/" + whatsappNumber + "?text=" + encodeURIComponent(text);
         const remember = document.getElementById("remember-address");
         const saveAddress = function () {
-            if (!remember || !remember.checked || !client) return;
-            client.auth.getUser().then(function (response) {
-                const user = response.data && response.data.user;
-                if (response.error || !user) return;
-                const saved = {};
-                ["name", "phone", "postalCode", "street", "number", "neighborhood", "city", "state"].forEach(function (field) {
-                    saved[field] = String(formData.get(field) || "").trim();
-                });
-                try {
-                    localStorage.setItem(addressKey + ":" + user.id, JSON.stringify(saved));
-                } catch (error) {
-                    console.error("Não foi possível salvar o endereço neste navegador.", error);
-                }
-            }).catch(function (error) {
-                console.error("Não foi possível associar o endereço à conta.", error);
+            if (!remember || !remember.checked) return true;
+            const label = String(document.getElementById("checkout-address-label").value || "").trim();
+            if (!label) {
+                showMessage(message, "Informe um nome para o endereço, como Casa ou Trabalho.", "erro");
+                document.getElementById("checkout-address-label").focus();
+                return false;
+            }
+            const address = normalizeAddress({
+                id: "address-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8),
+                label: label,
+                name: String(formData.get("name") || ""),
+                phone: String(formData.get("phone") || ""),
+                postalCode: postalCode,
+                street: String(formData.get("street") || ""),
+                number: String(formData.get("number") || ""),
+                neighborhood: String(formData.get("neighborhood") || ""),
+                city: String(formData.get("city") || ""),
+                state: String(formData.get("state") || ""),
+                complement: String(formData.get("complement") || ""),
+                reference: String(formData.get("reference") || ""),
+                isDefault: Boolean(document.getElementById("checkout-address-default").checked)
             });
+            if (!address) {
+                showMessage(message, "Confira os dados do endereço antes de salvá-lo.", "erro");
+                return false;
+            }
+            const addresses = loadAddresses();
+            if (findAddressDuplicate(addresses, address)) {
+                return true;
+            }
+            if (address.isDefault || !addresses.length) {
+                addresses.forEach(function (item) { item.isDefault = false; });
+                address.isDefault = true;
+            }
+            addresses.push(address);
+            if (!saveAddresses(addresses)) {
+                showMessage(message, "Não foi possível salvar o endereço neste navegador.", "erro");
+                return false;
+            }
+            showMessage(message, "Endereço salvo para pedidos futuros.", "sucesso");
+            return true;
         };
 
-        try {
-            const history = JSON.parse(localStorage.getItem(ordersKey) || "[]");
-            if (!Array.isArray(history)) throw new Error("O histórico local está em formato inválido.");
-            history.push({
-                id: orderId,
-                createdAt: new Date().toISOString(),
-                items: items.map(function (item) {
-                    return { id: item.id, name: item.name, quantity: item.quantity, unitPriceCents: item.unitPriceCents, options: item.options };
-                }),
-                payment: payment,
-                subtotalCents: subtotalCents,
-                deliveryFeeCents: quote.feeCents,
-                totalCents: totalCents,
-                status: "Aguardando envio do cliente pelo WhatsApp"
-            });
-            localStorage.setItem(ordersKey, JSON.stringify(history));
-        } catch (error) {
-            console.error("Não foi possível salvar o histórico local do pedido.", error);
-        }
-
-        saveAddress();
+        if (!saveAddress()) return;
         submitting = true;
         if (submitButton) submitButton.disabled = true;
         if (result) {
@@ -948,11 +1233,26 @@ function initializeCheckout() {
             result.append(heading, notice, document.createElement("br"), link);
             result.hidden = false;
         }
-        const whatsappWindow = window.open(whatsappUrl, "_blank");
-        if (whatsappWindow && result) {
-            const opened = document.createElement("small");
-            opened.textContent = "O WhatsApp foi aberto em outra aba. O pedido ainda depende de envio pelo cliente e confirmação do restaurante.";
-            result.appendChild(opened);
+        try {
+            const whatsappWindow = window.open(whatsappUrl, "_blank");
+            if (whatsappWindow && result) {
+                const opened = document.createElement("small");
+                opened.textContent = "O WhatsApp foi aberto em outra aba. O pedido ainda depende de envio pelo cliente e confirmação do restaurante.";
+                result.appendChild(opened);
+            } else if (result) {
+                const blocked = document.createElement("small");
+                blocked.textContent = "O navegador bloqueou a nova aba. Use o botão “Abrir WhatsApp / WhatsApp Web” acima.";
+                result.appendChild(blocked);
+            }
+        } catch (error) {
+            console.error("Não foi possível abrir o WhatsApp.", error);
+            showMessage(message, "Não foi possível abrir o WhatsApp. Use o link exibido na confirmação.", "erro");
+        } finally {
+            submitting = false;
+            if (submitButton) {
+                submitButton.disabled = false;
+                submitButton.textContent = "Preparar outro pedido";
+            }
         }
     });
 }
@@ -1275,16 +1575,328 @@ function initializeRegistration() {
     });
 }
 
+function ensureHeaderAccountControls() {
+    document.querySelectorAll('a[href="./cadastro.html"], a[href="./entrar.html"]').forEach(function (link) {
+        link.hidden = true;
+    });
+    document.querySelectorAll(".header-actions a[href='./cadastro.html']").forEach(function (link) {
+        link.remove();
+    });
+    document.querySelectorAll(".header-actions a[href='./entrar.html']").forEach(function (link) {
+        link.id = "account-login";
+        link.classList.add("header-login");
+        link.textContent = "Entrar";
+        link.hidden = true;
+    });
+    document.querySelectorAll(".header-actions").forEach(function (actions) {
+        let login = actions.querySelector("#account-login");
+        if (!login) {
+            login = document.createElement("a");
+            login.id = "account-login";
+            login.className = "btn-primary header-login";
+            login.href = "./entrar.html";
+            login.textContent = "Entrar";
+            const cart = actions.querySelector(".header-cart");
+            actions.insertBefore(login, cart || actions.firstChild);
+        } else {
+            login.textContent = "Entrar";
+            login.classList.add("header-login");
+        }
+
+        if (!actions.querySelector("#user-greeting")) {
+            const greeting = document.createElement("span");
+            greeting.id = "user-greeting";
+            greeting.className = "user-greeting";
+            greeting.hidden = true;
+            actions.insertBefore(greeting, login.nextSibling);
+        }
+        if (!actions.querySelector("#btn-logout")) {
+            const logout = document.createElement("button");
+            logout.type = "button";
+            logout.id = "btn-logout";
+            logout.className = "btn-primary";
+            logout.textContent = "Sair";
+            logout.hidden = true;
+            actions.insertBefore(logout, actions.querySelector(".header-cart") || actions.firstChild);
+        }
+    });
+
+    document.querySelectorAll(".main-nav").forEach(function (nav) {
+        nav.querySelectorAll("a[href='./cadastro.html']").forEach(function (link) {
+            link.remove();
+        });
+        nav.querySelectorAll("a[href='./entrar.html']").forEach(function (link) {
+            link.id = "nav-login";
+            link.classList.add("nav-link-mobile");
+            link.textContent = "Entrar";
+            link.hidden = true;
+        });
+        let login = nav.querySelector("#nav-login");
+        if (!login) {
+            login = document.createElement("a");
+            login.id = "nav-login";
+            login.className = "nav-link nav-link-mobile";
+            login.href = "./entrar.html";
+            login.textContent = "Entrar";
+            const logout = nav.querySelector("#nav-logout");
+            nav.insertBefore(login, logout || null);
+        } else {
+            login.textContent = "Entrar";
+        }
+        const register = nav.querySelector("#nav-register");
+        if (register) register.remove();
+        if (!nav.querySelector("#nav-logout")) {
+            const logout = document.createElement("a");
+            logout.href = "#";
+            logout.id = "nav-logout";
+            logout.className = "nav-link nav-link-mobile";
+            logout.textContent = "Sair";
+            logout.hidden = true;
+            nav.appendChild(logout);
+        }
+        if (!nav.querySelector("#nav-addresses")) {
+            const addresses = document.createElement("a");
+            addresses.href = "./meus-enderecos.html";
+            addresses.id = "nav-addresses";
+            addresses.className = "nav-link";
+            addresses.textContent = "Meus endereços";
+            nav.insertBefore(addresses, nav.querySelector("#nav-logout") || null);
+        }
+    });
+}
+
+function initializeAddressesPage() {
+    const form = document.getElementById("address-form");
+    const list = document.getElementById("address-list");
+    if (!form || !list) return;
+    const message = document.getElementById("address-message");
+    const submitButton = document.getElementById("address-submit");
+    const cancelButton = document.getElementById("address-cancel");
+    const title = document.getElementById("address-form-title");
+    let editingId = null;
+    let deleteId = null;
+
+    const fields = {
+        label: "address-label",
+        name: "address-name",
+        phone: "address-phone",
+        postalCode: "address-postal",
+        street: "address-street",
+        number: "address-number",
+        neighborhood: "address-neighborhood",
+        city: "address-city",
+        state: "address-state",
+        complement: "address-complement",
+        reference: "address-reference"
+    };
+
+    function readAddress() {
+        const address = { id: editingId || "address-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8), isDefault: document.getElementById("address-default").checked };
+        Object.keys(fields).forEach(function (field) {
+            address[field] = document.getElementById(fields[field]).value;
+        });
+        address.phone = address.phone.replace(/\D/g, "");
+        address.postalCode = address.postalCode.replace(/\D/g, "");
+        address.state = address.state.trim().toUpperCase();
+        return normalizeAddress(address);
+    }
+
+    function fillForm(address) {
+        Object.keys(fields).forEach(function (field) {
+            document.getElementById(fields[field]).value = address[field] || "";
+        });
+        document.getElementById("address-default").checked = Boolean(address.isDefault);
+    }
+
+    function resetForm() {
+        editingId = null;
+        form.reset();
+        if (title) title.textContent = "Novo endereço";
+        if (submitButton) submitButton.textContent = "Salvar endereço";
+        if (cancelButton) cancelButton.hidden = true;
+    }
+
+    function renderAddresses() {
+        const addresses = loadAddresses();
+        list.replaceChildren();
+        if (!addresses.length) {
+            const empty = document.createElement("p");
+            empty.className = "empty-addresses";
+            empty.textContent = "Nenhum endereço salvo.";
+            list.appendChild(empty);
+            return;
+        }
+        addresses.forEach(function (address) {
+            const card = document.createElement("article");
+            card.className = "address-card";
+            if (address.isDefault) card.classList.add("address-card-default");
+            const heading = document.createElement("div");
+            heading.className = "address-card-heading";
+            const label = document.createElement("h3");
+            label.textContent = address.label || "Endereço";
+            heading.appendChild(label);
+            if (address.isDefault) {
+                const badge = document.createElement("span");
+                badge.className = "address-default-badge";
+                badge.textContent = "Padrão";
+                heading.appendChild(badge);
+            }
+            const details = document.createElement("div");
+            details.className = "address-card-details";
+            const lines = [
+                address.name,
+                address.street + ", " + address.number,
+                address.neighborhood + " — " + address.city + "/" + address.state,
+                "CEP " + address.postalCode.replace(/(\d{5})(\d{3})/, "$1-$2"),
+                address.complement ? "Complemento: " + address.complement : "",
+                address.reference ? "Referência: " + address.reference : "",
+                "Telefone: " + address.phone
+            ].filter(Boolean);
+            lines.forEach(function (line) {
+                const p = document.createElement("p");
+                p.text = line;
+                p.textContent = line;
+                details.appendChild(p);
+            });
+            const actions = document.createElement("div");
+            actions.className = "address-card-actions";
+            const edit = document.createElement("button");
+            edit.type = "button";
+            edit.className = "address-action";
+            edit.textContent = "Editar";
+            edit.addEventListener("click", function () {
+                editingId = address.id;
+                fillForm(address);
+                if (title) title.textContent = "Editar endereço";
+                if (submitButton) submitButton.textContent = "Atualizar endereço";
+                if (cancelButton) cancelButton.hidden = false;
+                form.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+            });
+            const remove = document.createElement("button");
+            remove.type = "button";
+            remove.className = "address-action address-action-danger";
+            remove.textContent = "Excluir";
+            remove.addEventListener("click", function () {
+                deleteId = address.id;
+                document.getElementById("address-delete-text").textContent = "Excluir \"" + (address.label || "este endereço") + "\"?";
+                const dialog = document.getElementById("address-delete-dialog");
+                if (typeof dialog.showModal === "function") dialog.showModal();
+                else dialog.setAttribute("open", "");
+            });
+            actions.append(edit, remove);
+            if (!address.isDefault) {
+                const makeDefault = document.createElement("button");
+                makeDefault.type = "button";
+                makeDefault.className = "address-action address-action-primary";
+                makeDefault.textContent = "Definir como padrão";
+                makeDefault.addEventListener("click", function () {
+                    const updated = loadAddresses();
+                    updated.forEach(function (item) { item.isDefault = item.id === address.id; });
+                    if (saveAddresses(updated)) {
+                        showMessage(message, "Endereço definido como padrão.", "sucesso");
+                        renderAddresses();
+                    }
+                });
+                actions.appendChild(makeDefault);
+            }
+            card.append(heading, details, actions);
+            list.appendChild(card);
+        });
+    }
+
+    form.addEventListener("submit", function (event) {
+        event.preventDefault();
+        if (!form.checkValidity()) {
+            form.reportValidity();
+            showMessage(message, "Preencha os campos obrigatórios corretamente.", "erro");
+            return;
+        }
+        const address = readAddress();
+        if (!address) {
+            showMessage(message, "Informe CEP, telefone e os demais dados obrigatórios corretamente.", "erro");
+            return;
+        }
+        const addresses = loadAddresses();
+        if (findAddressDuplicate(addresses, address, editingId)) {
+            showMessage(message, "Este endereço já está salvo.", "erro");
+            return;
+        }
+        if (editingId) {
+            const index = addresses.findIndex(function (item) { return item.id === editingId; });
+            if (index === -1) return;
+            addresses[index] = address;
+            if (address.isDefault) addresses.forEach(function (item) { item.isDefault = item.id === editingId; });
+        } else {
+            if (address.isDefault || !addresses.length) {
+                addresses.forEach(function (item) { item.isDefault = false; });
+                address.isDefault = true;
+            }
+            addresses.push(address);
+        }
+        if (!saveAddresses(addresses)) {
+            showMessage(message, "Não foi possível salvar o endereço neste navegador.", "erro");
+            return;
+        }
+        showMessage(message, editingId ? "Endereço atualizado." : "Endereço salvo.", "sucesso");
+        resetForm();
+        renderAddresses();
+    });
+
+    if (cancelButton) cancelButton.addEventListener("click", resetForm);
+    document.getElementById("address-delete-cancel").addEventListener("click", function () {
+        const dialog = document.getElementById("address-delete-dialog");
+        if (typeof dialog.close === "function") dialog.close();
+        else dialog.removeAttribute("open");
+    });
+    document.getElementById("address-delete-confirm").addEventListener("click", function () {
+        if (!deleteId) return;
+        const addresses = loadAddresses();
+        const removed = addresses.find(function (address) { return address.id === deleteId; });
+        const remaining = addresses.filter(function (address) { return address.id !== deleteId; });
+        if (removed && removed.isDefault && remaining.length) remaining[0].isDefault = true;
+        if (saveAddresses(remaining)) {
+            showMessage(message, "Endereço excluído.", "sucesso");
+            renderAddresses();
+        }
+        deleteId = null;
+        const dialog = document.getElementById("address-delete-dialog");
+        if (typeof dialog.close === "function") dialog.close();
+        else dialog.removeAttribute("open");
+    });
+
+    const postal = document.getElementById("address-postal");
+    if (postal) postal.addEventListener("input", function () {
+        const digits = postal.value.replace(/\D/g, "").slice(0, 8);
+        postal.value = digits.length > 5 ? digits.slice(0, 5) + "-" + digits.slice(5) : digits;
+    });
+    const phone = document.getElementById("address-phone");
+    if (phone) phone.addEventListener("input", function () {
+        phone.value = phone.value.replace(/\D/g, "").slice(0, 11);
+    });
+    const client = getSupabaseClient();
+    if (client) {
+        client.auth.getUser().then(function (response) {
+            const user = response.data && response.data.user;
+            currentAddressUserId = response.error || !user ? null : user.id;
+            renderAddresses();
+        }).catch(function () {
+            currentAddressUserId = null;
+            renderAddresses();
+        });
+    } else {
+        renderAddresses();
+    }
+}
+
 function initializeHomeAuth() {
     const status = document.getElementById("auth-status");
-    if (!status) return;
 
     function showRegistrationNotice() {
         const registrationStatus = new URLSearchParams(window.location.search).get("cadastro");
         if (registrationStatus === "confirmacao") {
-            showMessage(status, "Cadastro concluído. Confirme seu e-mail para ativar a conta.", "sucesso");
+            if (status) showMessage(status, "Cadastro concluído. Confirme seu e-mail para ativar a conta.", "sucesso");
         } else if (registrationStatus === "sucesso") {
-            showMessage(status, "Conta criada com sucesso.", "sucesso");
+            if (status) showMessage(status, "Conta criada com sucesso.", "sucesso");
         }
         if (registrationStatus) {
             window.history.replaceState({}, document.title, window.location.pathname + window.location.hash);
@@ -1293,9 +1905,27 @@ function initializeHomeAuth() {
 
     showRegistrationNotice();
     const client = getSupabaseClient();
-    if (!client) return;
+    if (!client) {
+        document.querySelectorAll('a[href="./cadastro.html"], a[href="./entrar.html"]').forEach(function (element) {
+            element.hidden = false;
+        });
+        document.querySelectorAll('[data-auth-guest]').forEach(function (element) {
+            element.hidden = false;
+        });
+        document.querySelectorAll('[data-auth-user]').forEach(function (element) {
+            element.hidden = true;
+        });
+        const greeting = document.getElementById("user-greeting");
+        const logoutButton = document.getElementById("btn-logout");
+        const mobileLogoutLink = document.getElementById("nav-logout");
+        if (greeting) greeting.hidden = true;
+        if (logoutButton) logoutButton.hidden = true;
+        if (mobileLogoutLink) mobileLogoutLink.hidden = true;
+        return;
+    }
 
     function showAuthState(user) {
+        currentAddressUserId = user ? user.id : null;
         const registerLink = document.getElementById("account-register");
         const loginLink = document.getElementById("account-login");
         const mobileRegisterLink = document.getElementById("nav-register");
@@ -1303,18 +1933,43 @@ function initializeHomeAuth() {
         const greeting = document.getElementById("user-greeting");
         const logoutButton = document.getElementById("btn-logout");
         const mobileLogoutLink = document.getElementById("nav-logout");
+        const authenticated = Boolean(user);
+
+        document.querySelectorAll('a[href="./cadastro.html"], a[href="./entrar.html"]').forEach(function (element) {
+            element.hidden = authenticated;
+        });
+        document.querySelectorAll('[data-auth-guest]').forEach(function (element) {
+            element.hidden = authenticated;
+        });
+        document.querySelectorAll('[data-auth-user]').forEach(function (element) {
+            element.hidden = !authenticated;
+        });
+
+        let addressesLink = document.getElementById("nav-addresses");
+        if (!addressesLink) {
+            const nav = document.querySelector(".main-nav");
+            if (nav) {
+                addressesLink = document.createElement("a");
+                addressesLink.id = "nav-addresses";
+                addressesLink.className = "nav-link nav-link-mobile";
+                addressesLink.href = "./meus-enderecos.html";
+                addressesLink.textContent = "Meus endereços";
+                nav.appendChild(addressesLink);
+            }
+        }
+        if (addressesLink) addressesLink.hidden = !authenticated;
 
         [registerLink, loginLink, mobileRegisterLink, mobileLoginLink].forEach(function (element) {
-            if (element) element.hidden = Boolean(user);
+            if (element) element.hidden = authenticated;
         });
         if (greeting) {
             const metadataName = user && user.user_metadata && user.user_metadata.nome;
             const displayName = metadataName || (user && user.email ? user.email.split("@")[0] : "");
             greeting.textContent = displayName ? "Olá, " + displayName + "!" : "";
-            greeting.hidden = !user;
+            greeting.hidden = !authenticated;
         }
-        if (logoutButton) logoutButton.hidden = !user;
-        if (mobileLogoutLink) mobileLogoutLink.hidden = !user;
+        if (logoutButton) logoutButton.hidden = !authenticated;
+        if (mobileLogoutLink) mobileLogoutLink.hidden = !authenticated;
     }
 
     async function loadSession() {
@@ -1324,7 +1979,7 @@ function initializeHomeAuth() {
             showAuthState(response.data.session ? response.data.session.user : null);
         } catch (error) {
             console.error("Não foi possível verificar a sessão do usuário.", error);
-            showMessage(status, "Não foi possível verificar sua sessão. Atualize a página ou tente novamente.", "erro");
+            if (status) showMessage(status, "Não foi possível verificar sua sessão. Atualize a página ou tente novamente.", "erro");
         }
     }
 
@@ -1340,10 +1995,10 @@ function initializeHomeAuth() {
             const response = await client.auth.signOut();
             if (response.error) throw response.error;
             showAuthState(null);
-            showMessage(status, "Você saiu da sua conta.", "sucesso");
+            if (status) showMessage(status, "Você saiu da sua conta.", "sucesso");
         } catch (error) {
             console.error("Não foi possível encerrar a sessão.", error);
-            showMessage(status, "Não foi possível sair da conta. Tente novamente.", "erro");
+            if (status) showMessage(status, "Não foi possível sair da conta. Tente novamente.", "erro");
         } finally {
             buttons.forEach(function (button) {
                 button.removeAttribute("aria-disabled");
@@ -1380,10 +2035,12 @@ document.addEventListener("DOMContentLoaded", function () {
     initializeTheme();
     initializeMenu();
     initializeSearch();
+    ensureHeaderAccountControls();
     initializeLogin();
     initializeRegistration();
     initializeHomeAuth();
     initializeCheckout();
+    initializeAddressesPage();
     initializeRestaurantInfo();
     if (document.querySelector("[data-restaurant-status]")) {
         window.setInterval(initializeRestaurantInfo, 60000);
@@ -1395,6 +2052,10 @@ document.addEventListener("DOMContentLoaded", function () {
             const saved = updateCart(addButton.dataset.addToCart, "add");
             const originalText = addButton.textContent;
             addButton.textContent = saved ? "Adicionado" : "Falha ao salvar";
+            if (saved) {
+                const product = getProduct(addButton.dataset.addToCart);
+                if (product) showCartToast(product.name);
+            }
             window.setTimeout(function () {
                 addButton.textContent = originalText;
             }, 900);

@@ -78,8 +78,25 @@
             </div>
         </section>
         <section class="menu-poster container">
-            <img src="./Assets/cardapio-ilustrado.png" alt="Cardápio ilustrado do Zé Fominha com hambúrgueres, porções, hot dogs e bebidas" loading="lazy">
+            <button type="button" class="menu-poster-trigger" id="menu-poster-trigger" aria-label="Ampliar imagem do cardápio" aria-haspopup="dialog" aria-controls="menu-image-dialog" title="Clique para ampliar o cardápio">
+                <img src="./Assets/cardapio-ilustrado.png" alt="Cardápio ilustrado do Zé Fominha com hambúrgueres, porções, hot dogs e bebidas" loading="lazy">
+            </button>
         </section>
+        <dialog class="menu-image-dialog" id="menu-image-dialog" aria-labelledby="menu-image-dialog-title">
+            <div class="menu-image-dialog-toolbar">
+                <h2 id="menu-image-dialog-title">Cardápio ampliado</h2>
+                <div class="menu-image-zoom-controls" aria-label="Controles de zoom">
+                    <button type="button" id="menu-image-zoom-out" aria-label="Diminuir zoom" title="Diminuir zoom">−</button>
+                    <span id="menu-image-zoom-level" aria-live="polite">100%</span>
+                    <button type="button" id="menu-image-zoom-in" aria-label="Aumentar zoom" title="Aumentar zoom">+</button>
+                    <button type="button" id="menu-image-zoom-reset" aria-label="Redefinir zoom" title="Redefinir zoom">Redefinir</button>
+                </div>
+                <button type="button" class="menu-image-close" id="menu-image-close" aria-label="Fechar imagem" title="Fechar" autofocus>×</button>
+            </div>
+            <div class="menu-image-dialog-viewer">
+                <img class="menu-image-dialog-image" src="./Assets/cardapio-ilustrado.png" alt="Cardápio ilustrado ampliado do Zé Fominha">
+            </div>
+        </dialog>
     </main>
 
     <footer class="footer">

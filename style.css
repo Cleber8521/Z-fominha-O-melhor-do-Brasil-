@@ -1786,7 +1786,25 @@ body.escuro .carousel-btn:hover {
     padding-bottom: 56px;
 }
 
+.menu-poster-trigger {
+    display: block;
+    width: 100%;
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: zoom-in;
+}
+
+.menu-poster-trigger:focus-visible {
+    outline: 3px solid var(--brand-red);
+    outline-offset: 4px;
+    border-radius: 18px;
+}
+
 .menu-poster img {
+    display: block;
     width: 100%;
     max-width: 560px;
     max-height: 700px;
@@ -1794,6 +1812,131 @@ body.escuro .carousel-btn:hover {
     border-radius: 18px;
     object-fit: contain;
     box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+}
+
+.menu-image-dialog {
+    width: min(1100px, calc(100vw - 32px));
+    max-width: calc(100vw - 32px);
+    max-height: calc(100vh - 32px);
+    margin: auto;
+    padding: 16px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 16px;
+    background: #141414;
+    color: #fff;
+    box-shadow: 0 20px 70px rgba(0, 0, 0, 0.55);
+}
+
+.menu-image-dialog::backdrop {
+    background: rgba(0, 0, 0, 0.82);
+    backdrop-filter: blur(4px);
+}
+
+.menu-image-dialog-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.menu-image-dialog-toolbar h2 {
+    margin-right: auto;
+    font-size: 16px;
+}
+
+.menu-image-zoom-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.menu-image-zoom-controls button,
+.menu-image-close {
+    min-width: 40px;
+    min-height: 40px;
+    padding: 6px 10px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 8px;
+    background: #252525;
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.menu-image-zoom-controls button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+#menu-image-zoom-level {
+    min-width: 48px;
+    color: #fff;
+    font-size: 13px;
+    text-align: center;
+}
+
+.menu-image-close {
+    min-width: 44px;
+    padding: 0;
+    background: var(--brand-red);
+    font-size: 28px;
+    line-height: 1;
+}
+
+.menu-image-dialog-viewer {
+    max-height: calc(100vh - 112px);
+    overflow: auto;
+    overscroll-behavior: contain;
+    text-align: center;
+}
+
+.menu-image-dialog-image {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    max-height: calc(100vh - 112px);
+    margin: 0 auto;
+    object-fit: contain;
+    transition: width 160ms ease;
+}
+
+@media (max-width: 600px) {
+    .menu-image-dialog {
+        width: calc(100vw - 16px);
+        max-width: calc(100vw - 16px);
+        max-height: calc(100vh - 16px);
+        padding: 10px;
+    }
+
+    .menu-image-dialog-toolbar {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .menu-image-dialog-toolbar h2 {
+        font-size: 14px;
+    }
+
+    .menu-image-zoom-controls {
+        gap: 4px;
+    }
+
+    .menu-image-zoom-controls button {
+        min-width: 36px;
+        min-height: 40px;
+        padding: 6px;
+    }
+
+    #menu-image-zoom-reset {
+        font-size: 12px;
+    }
+
+    .menu-image-dialog-viewer,
+    .menu-image-dialog-image {
+        max-height: calc(100vh - 112px);
+    }
 }
 
 .cart-section {
@@ -2073,6 +2216,7 @@ body.escuro .carousel-btn:hover {
 
 .auth-card .page-tag {
     background: rgba(225, 13, 13, 0.92);
+    color: #fff;
 }
 
 .auth-card .privacy-acceptance,

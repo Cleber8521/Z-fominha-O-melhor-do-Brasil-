@@ -14,7 +14,7 @@ const restaurantConfig = {
     openingHours: {
         // 0 = domingo, 1 = segunda ... 6 = sábado
         days: [0, 1, 2, 3, 4, 5, 6],
-        opensAt: "18:00",
+        opensAt: "07:00",
         closesAt: "23:00"
     },
 

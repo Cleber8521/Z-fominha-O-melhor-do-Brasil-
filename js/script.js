@@ -1884,6 +1884,77 @@ function initializeMenu() {
     });
 }
 
+function initializeMenuImageViewer() {
+    const trigger = document.getElementById("menu-poster-trigger");
+    const dialog = document.getElementById("menu-image-dialog");
+    if (!trigger || !dialog) return;
+
+    const image = dialog.querySelector(".menu-image-dialog-image");
+    const closeButton = document.getElementById("menu-image-close");
+    const zoomOutButton = document.getElementById("menu-image-zoom-out");
+    const zoomInButton = document.getElementById("menu-image-zoom-in");
+    const zoomResetButton = document.getElementById("menu-image-zoom-reset");
+    const zoomLevel = document.getElementById("menu-image-zoom-level");
+    if (!image || !closeButton || !zoomOutButton || !zoomInButton || !zoomResetButton || !zoomLevel) return;
+
+    let zoom = 1;
+    let baseWidth = 0;
+
+    function updateZoom() {
+        const zoomed = zoom > 1;
+        image.style.width = zoomed ? Math.round(baseWidth * zoom) + "px" : "";
+        image.style.maxWidth = zoomed ? "none" : "";
+        image.style.maxHeight = zoomed ? "none" : "";
+        zoomOutButton.disabled = zoom <= 1;
+        zoomInButton.disabled = zoom >= 3;
+        zoomResetButton.disabled = zoom === 1;
+        zoomLevel.textContent = Math.round(zoom * 100) + "%";
+    }
+
+    function closeDialog() {
+        if (typeof dialog.close === "function") dialog.close();
+        else dialog.removeAttribute("open");
+    }
+
+    trigger.addEventListener("click", function () {
+        zoom = 1;
+        image.style.removeProperty("width");
+        image.style.removeProperty("max-width");
+        image.style.removeProperty("max-height");
+        if (typeof dialog.showModal === "function") dialog.showModal();
+        else dialog.setAttribute("open", "");
+
+        window.requestAnimationFrame(function () {
+            baseWidth = image.getBoundingClientRect().width;
+            updateZoom();
+        });
+    });
+
+    closeButton.addEventListener("click", closeDialog);
+    zoomOutButton.addEventListener("click", function () {
+        zoom = Math.max(1, zoom - 0.25);
+        updateZoom();
+    });
+    zoomInButton.addEventListener("click", function () {
+        zoom = Math.min(3, zoom + 0.25);
+        updateZoom();
+    });
+    zoomResetButton.addEventListener("click", function () {
+        zoom = 1;
+        const viewer = dialog.querySelector(".menu-image-dialog-viewer");
+        if (viewer) {
+            viewer.scrollTop = 0;
+            viewer.scrollLeft = 0;
+        }
+        updateZoom();
+    });
+    dialog.addEventListener("click", function (event) {
+        if (event.target === dialog) closeDialog();
+    });
+
+    updateZoom();
+}
+
 function initializeSearch() {
     const queryFromUrl = new URLSearchParams(window.location.search).get("q") || "";
     const queryInput = document.getElementById("search-query");
@@ -2614,6 +2685,7 @@ document.addEventListener("DOMContentLoaded", function () {
     renderCart();
     initializeTheme();
     initializeMenu();
+    initializeMenuImageViewer();
     initializeSearch();
     initializeCatalogCategories();
     ensureHeaderAccountControls();

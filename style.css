@@ -3647,8 +3647,8 @@ body.escuro .catalog-category-nav button {
     position: relative;
     min-height: 420px;
     background:
-        radial-gradient(circle at 78% 48%, rgba(225, 13, 13, 0.38), transparent 24%),
-        linear-gradient(112deg, rgba(17,17,17,0.98) 0%, rgba(17,17,17,0.94) 58%, rgba(79,12,12,0.88) 100%),
+        radial-gradient(circle at 78% 48%, rgba(225, 13, 13, 0.22), transparent 24%),
+        linear-gradient(112deg, rgba(17,17,17,0.98) 0%, rgba(17,17,17,0.94) 58%, rgba(79,12,12,0.80) 100%),
         url("./Assets/Fundo Grunge Vermelho e Preto com Fast-Food(1).png");
     background-position: center;
     background-size: cover;
@@ -3991,8 +3991,8 @@ body.escuro .catalog-category-nav button {
     .hero {
         min-height: 0;
         background:
-            radial-gradient(circle at 78% 72%, rgba(225, 13, 13, 0.30), transparent 30%),
-            linear-gradient(145deg, rgba(17,17,17,0.98), rgba(79,12,12,0.90));
+            radial-gradient(circle at 78% 72%, rgba(225, 13, 13, 0.18), transparent 30%),
+            linear-gradient(145deg, rgba(17,17,17,0.98), rgba(79,12,12,0.82));
     }
 
     .hero-logo-card {
@@ -4285,8 +4285,8 @@ body.escuro .catalog-category-nav button {
     }
 
     .featured-slide .product-image-wrap::after {
-        background: linear-gradient(90deg, rgba(10, 10, 10, 0.91), rgba(10, 10, 10, 0.45)),
-            linear-gradient(0deg, rgba(10, 10, 10, 0.38), transparent 70%);
+        background: linear-gradient(90deg, rgba(10, 10, 10, 0.78), rgba(10, 10, 10, 0.28)),
+            linear-gradient(0deg, rgba(10, 10, 10, 0.26), transparent 70%);
     }
 }
 
@@ -4304,51 +4304,72 @@ body.escuro .catalog-category-nav button {
     min-height: 320px;
     flex: 0 0 auto;
     align-self: center;
+    border-radius: 20px;
 }
 
 .hero-featured-carousel .featured-slides,
 .hero-featured-carousel .featured-slide {
     min-height: 320px;
+    border-radius: 20px;
 }
 
 .hero-featured-carousel .featured-slide .product-image-wrap {
-    background:
-        radial-gradient(circle at 76% 44%, rgba(187, 13, 13, 0.35), transparent 40%),
-        linear-gradient(135deg, #171717, #2b1010);
+    background-color: #141414;
+    background-image: radial-gradient(circle at 70% 42%, rgba(225, 13, 13, 0.45), transparent 45%);
 }
 
 .hero-featured-carousel .featured-slide .product-image-wrap::after {
-    background:
-        linear-gradient(90deg, rgba(10, 10, 10, 0.9) 0%, rgba(10, 10, 10, 0.7) 42%, rgba(10, 10, 10, 0.52) 78%, rgba(10, 10, 10, 0.78) 100%),
-        linear-gradient(0deg, rgba(10, 10, 10, 0.58), transparent 64%);
+    background: linear-gradient(to top, #000 0%, transparent 58%);
 }
 
 .hero-featured-carousel .featured-slide .product-photo {
-    transform: scale(1.1);
-    filter: brightness(1.5) saturate(1.12);
+    transform: none;
+    filter: none;
+    object-fit: contain;
     object-position: center 50%;
+}
+
+.hero-featured-carousel .featured-slide:hover .product-photo {
+    transform: none;
 }
 
 .hero-featured-carousel .featured-slide .featured-slide-content {
     inset: auto 0 0;
+    display: grid;
+    grid-template-columns: max-content max-content;
+    grid-template-areas:
+        "title title"
+        "price action";
+    align-content: end;
+    align-items: center;
+    column-gap: 14px;
+    row-gap: 6px;
     width: 100%;
     padding: 58px 24px 34px;
     pointer-events: none;
 }
 
 .hero-featured-carousel .featured-slide .course-title {
+    grid-area: title;
     margin-bottom: 8px;
     font-size: clamp(22px, 2.2vw, 30px);
 }
 
 .hero-featured-carousel .featured-slide .course-text,
-.hero-featured-carousel .featured-slide .add-to-cart,
 .hero-featured-carousel .featured-slide .product-cart-quantity {
     display: none;
 }
 
 .hero-featured-carousel .featured-slide .course-info {
+    grid-area: price;
+    width: auto;
     margin: 0;
+}
+
+.hero-featured-carousel .featured-slide .add-to-cart {
+    grid-area: action;
+    display: inline-flex;
+    align-self: center;
 }
 
 .hero-featured-carousel .featured-slide .course-lessons {
@@ -4392,9 +4413,6 @@ body.escuro .catalog-category-nav button {
         padding: 50px 20px 30px;
     }
 
-    .hero-featured-carousel .featured-slide .product-photo {
-        transform: scale(1.08);
-    }
 }
 
 @media (max-width: 440px) {

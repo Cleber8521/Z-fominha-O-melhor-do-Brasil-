@@ -40,6 +40,8 @@ const catalogCategories = ["Hambúrguer", "Combo", "Porção", "Hot dog", "Bebid
 let activeCategory = "Todos";
 let activeSearch = "";
 let currentAddressUserId = null;
+let catalogProductsOverride = null;
+let featuredActiveIndex = 0;
 
 function formatPrice(value) {
     return new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(value);
@@ -133,19 +135,22 @@ function findAddressDuplicate(addresses, address, excludedId) {
 }
 
 function getProduct(id) {
-    return products.find(function (product) {
+    const source = catalogProductsOverride || products;
+    return source.find(function (product) {
         return product.id === id;
     });
 }
 
 function getCatalogProducts() {
-    return products.filter(function (product) {
+    const source = catalogProductsOverride || products;
+    return source.filter(function (product) {
         return product.category !== "Extra";
     });
 }
 
 function getAddons() {
-    return products.filter(function (product) {
+    const source = catalogProductsOverride || products;
+    return source.filter(function (product) {
         return product.category === "Extra";
     });
 }
@@ -220,6 +225,9 @@ function showMessage(element, text, type) {
 function createProductCard(product, compact) {
     const card = document.createElement("article");
     card.className = compact ? "course-card" : "product-card";
+    card.tabIndex = 0;
+    card.setAttribute("role", "link");
+    card.setAttribute("aria-label", "Ver detalhes de " + product.name);
 
     const categoryImages = {
         "Hambúrguer": "./Assets/products/produto-hamburguer.jpg",
@@ -228,15 +236,36 @@ function createProductCard(product, compact) {
         "Porção": "./Assets/products/produto-porcao.jpg",
         "Bebida": "./Assets/products/produto-bebida.jpg"
     };
-    const imagePath = categoryImages[product.category];
+    const productImages = {
+        "agua": "./Assets/products/agua.png",
+        "combo-x-tudo": "./Assets/products/combo-x-tudo.png",
+        "x-burguer": "./Assets/products/x-burguer.png",
+        "x-egg": "./Assets/products/x-egg.png",
+        "x-salada": "./Assets/products/x-salada.png"
+    };
+    const imagePath = product.image || productImages[product.id] || categoryImages[product.category];
     if (imagePath) {
+        const imageWrap = document.createElement("div");
+        imageWrap.className = "product-image-wrap";
         const image = document.createElement("img");
         image.className = "product-photo";
         image.src = imagePath;
-        image.alt = "Imagem ilustrativa de " + product.category.toLocaleLowerCase("pt-BR") + " do cardápio";
+        image.alt = "Imagem ilustrativa de " + product.name;
+        image.width = 400;
+        image.height = 300;
         image.loading = "lazy";
         image.addEventListener("error", function () { image.hidden = true; });
-        card.appendChild(image);
+        imageWrap.appendChild(image);
+        card.appendChild(imageWrap);
+    }
+
+    const configuredBadge = restaurantConfig.badges && restaurantConfig.badges[product.id];
+    const badge = configuredBadge || (compact ? "Destaque" : "");
+    if (badge) {
+        const badgeElement = document.createElement("span");
+        badgeElement.className = "product-badge";
+        badgeElement.textContent = Array.isArray(badge) ? badge.join(" · ") : badge;
+        card.appendChild(badgeElement);
     }
 
     const icon = document.createElement("div");
@@ -273,25 +302,118 @@ function createProductCard(product, compact) {
     const canCustomize = ["Hambúrguer", "Combo", "Hot dog"].includes(product.category);
     if (canCustomize) {
         button.dataset.customizeProduct = product.id;
-        button.textContent = "Personalizar";
+        button.textContent = compact ? "Pedir agora" : "Personalizar";
         button.setAttribute("aria-label", "Personalizar " + product.name + " e adicionar ao carrinho");
     } else {
         button.dataset.addToCart = product.id;
-        button.textContent = "Adicionar";
+        button.textContent = compact ? "Pedir agora" : "Adicionar";
         button.setAttribute("aria-label", "Adicionar " + product.name + " ao carrinho");
     }
 
+    const quantity = loadCart().filter(function (item) { return item.id === product.id; })
+        .reduce(function (total, item) { return total + item.quantity; }, 0);
+    if (quantity > 0) {
+        const quantityElement = document.createElement("span");
+        quantityElement.className = "product-cart-quantity";
+        quantityElement.textContent = quantity + " no carrinho";
+        quantityElement.setAttribute("aria-live", "polite");
+        footer.appendChild(quantityElement);
+    }
+
+    const imageWrap = card.querySelector(".product-image-wrap");
     footer.append(category, price);
-    card.append(icon, title, description, footer, button);
+    if (compact) {
+        const content = document.createElement("div");
+        content.className = "featured-slide-content";
+        content.append(icon, title, description, footer, button);
+        card.appendChild(content);
+    } else {
+        if (imageWrap) imageWrap.appendChild(button);
+        else card.appendChild(button);
+        card.append(icon, title, description, footer);
+    }
+    card.addEventListener("click", function (event) {
+        if (event.target.closest("button")) return;
+        window.location.href = "./produto.html?id=" + encodeURIComponent(product.id);
+    });
+    card.addEventListener("keydown", function (event) {
+        if ((event.key === "Enter" || event.key === " ") && !event.target.closest("button")) {
+            event.preventDefault();
+            window.location.href = "./produto.html?id=" + encodeURIComponent(product.id);
+        }
+    });
     return card;
 }
 
 function renderFeaturedProducts() {
     const list = document.getElementById("course-list");
     if (!list) return;
+    list.hidden = false;
     list.replaceChildren();
-    getCatalogProducts().slice(0, 6).forEach(function (product) {
-        list.appendChild(createProductCard(product, true));
+    const dots = document.getElementById("featured-dots");
+    if (dots) dots.replaceChildren();
+    getFeaturedProducts().forEach(function (product) {
+        const slide = createProductCard(product, true);
+        slide.classList.add("featured-slide");
+        slide.setAttribute("role", "group");
+        slide.setAttribute("aria-roledescription", "slide");
+        list.appendChild(slide);
+
+        if (dots) {
+            const dot = document.createElement("button");
+            dot.type = "button";
+            dot.className = "featured-dot";
+            dot.setAttribute("aria-label", "Exibir " + product.name);
+            dots.appendChild(dot);
+        }
+    });
+    updateFeaturedSlide(featuredActiveIndex);
+}
+
+function getFeaturedProducts() {
+    const catalog = getCatalogProducts();
+    const badges = restaurantConfig && restaurantConfig.badges ? restaurantConfig.badges : {};
+    const configuredIds = Object.keys(badges).filter(function (id) {
+        return catalog.some(function (product) { return product.id === id; });
+    });
+    const selected = [];
+    configuredIds.concat(catalog.map(function (product) { return product.id; })).forEach(function (id) {
+        const product = catalog.find(function (item) { return item.id === id; });
+        if (product && !selected.some(function (item) { return item.id === product.id; }) && selected.length < 6) {
+            selected.push(product);
+        }
+    });
+    return selected;
+}
+
+function renderPopularMenu() {
+    const grid = document.getElementById("popular-menu-grid");
+    if (!grid) return;
+    grid.replaceChildren();
+    getFeaturedProducts().slice(0, 4).forEach(function (product) {
+        grid.appendChild(createProductCard(product, false));
+    });
+}
+
+function updateFeaturedSlide(index) {
+    const slides = Array.from(document.querySelectorAll(".featured-slide"));
+    const dots = Array.from(document.querySelectorAll(".featured-dot"));
+    if (!slides.length) return;
+    const activeIndex = (index + slides.length) % slides.length;
+    featuredActiveIndex = activeIndex;
+    slides.forEach(function (slide, slideIndex) {
+        const active = slideIndex === activeIndex;
+        slide.classList.toggle("is-active", active);
+        slide.setAttribute("aria-hidden", String(!active));
+        slide.tabIndex = active ? 0 : -1;
+        slide.querySelectorAll("button").forEach(function (button) {
+            button.tabIndex = active ? 0 : -1;
+        });
+    });
+    dots.forEach(function (dot, dotIndex) {
+        const active = dotIndex === activeIndex;
+        dot.classList.toggle("is-active", active);
+        dot.setAttribute("aria-current", active ? "true" : "false");
     });
 }
 
@@ -299,30 +421,88 @@ function initializeCarousel() {
     const list = document.getElementById("course-list");
     const previousButton = document.getElementById("btn-prev");
     const nextButton = document.getElementById("btn-next");
-    if (!list || !previousButton || !nextButton) return;
+    const carousel = document.getElementById("featured-carousel");
+    const dots = document.getElementById("featured-dots");
+    if (!list || !carousel) return;
 
-    function scrollByCard(direction) {
-        const card = list.querySelector(".course-card");
-        if (!card) return;
+    let activeIndex = featuredActiveIndex;
+    let timer = null;
+    let pointerStartX = null;
+    let dragged = false;
+    let suppressClick = false;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-        const gap = parseFloat(window.getComputedStyle(list).gap) || 0;
-        const step = card.getBoundingClientRect().width + gap;
-        const lastPosition = list.scrollWidth - list.clientWidth;
-        if (direction > 0 && list.scrollLeft >= lastPosition - 10) {
-            list.scrollTo({ left: 0, behavior: "smooth" });
-        } else if (direction < 0 && list.scrollLeft <= 10) {
-            list.scrollTo({ left: lastPosition, behavior: "smooth" });
-        } else {
-            list.scrollBy({ left: step * direction, behavior: "smooth" });
+    function showSlide(nextIndex) {
+        const total = list.querySelectorAll(".featured-slide").length;
+        if (!total) return;
+        activeIndex = (nextIndex + total) % total;
+        updateFeaturedSlide(activeIndex);
+    }
+
+    function stopAutoplay() {
+        if (timer !== null) {
+            window.clearInterval(timer);
+            timer = null;
         }
     }
 
-    nextButton.addEventListener("click", function () {
-        scrollByCard(1);
+    function startAutoplay() {
+        stopAutoplay();
+        if (reduceMotion || list.querySelectorAll(".featured-slide").length < 2) return;
+        timer = window.setInterval(function () {
+            showSlide(activeIndex + 1);
+        }, 4000);
+    }
+
+    function userNavigate(nextIndex) {
+        showSlide(nextIndex);
+        startAutoplay();
+    }
+
+    if (nextButton) nextButton.addEventListener("click", function () { userNavigate(activeIndex + 1); });
+    if (previousButton) previousButton.addEventListener("click", function () { userNavigate(activeIndex - 1); });
+    if (dots) {
+        dots.addEventListener("click", function (event) {
+            const dot = event.target.closest(".featured-dot");
+            if (!dot) return;
+            userNavigate(Array.prototype.indexOf.call(dots.children, dot));
+        });
+    }
+    carousel.addEventListener("mouseenter", stopAutoplay);
+    carousel.addEventListener("mouseleave", startAutoplay);
+    carousel.addEventListener("focusin", stopAutoplay);
+    carousel.addEventListener("focusout", function (event) {
+        if (!carousel.contains(event.relatedTarget)) startAutoplay();
     });
-    previousButton.addEventListener("click", function () {
-        scrollByCard(-1);
+    carousel.addEventListener("pointerdown", function (event) {
+        pointerStartX = event.clientX;
+        dragged = false;
+        stopAutoplay();
     });
+    carousel.addEventListener("pointerup", function (event) {
+        if (pointerStartX === null) return;
+        const delta = event.clientX - pointerStartX;
+        dragged = Math.abs(delta) > 45;
+        pointerStartX = null;
+        if (dragged) {
+            suppressClick = true;
+            userNavigate(activeIndex + (delta < 0 ? 1 : -1));
+            window.setTimeout(function () { suppressClick = false; }, 500);
+        } else {
+            startAutoplay();
+        }
+    });
+    carousel.addEventListener("pointercancel", function () {
+        pointerStartX = null;
+        startAutoplay();
+    });
+    carousel.addEventListener("click", function (event) {
+        if (suppressClick) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+        }
+    }, true);
+    startAutoplay();
 }
 
 function renderCategoryFilters() {
@@ -342,6 +522,7 @@ function renderCategoryFilters() {
             activeCategory = category;
             renderCategoryFilters();
             renderMenu(activeSearch);
+            initializeCatalogCategories();
         });
         container.appendChild(button);
     });
@@ -373,6 +554,56 @@ function renderMenu(query) {
             : searchTerm || activeCategory !== "Todos"
                 ? results.length + (results.length === 1 ? " produto encontrado." : " produtos encontrados.")
                 : "";
+    }
+}
+
+async function loadCatalogFromSupabase() {
+    const grid = document.getElementById("menu-grid");
+    const client = getSupabaseClient();
+    if (!grid || !client) {
+        if (grid) {
+                grid.removeAttribute("aria-busy");
+                renderMenu(activeSearch);
+        }
+        return;
+    }
+    grid.setAttribute("aria-busy", "true");
+    try {
+        const response = await client
+                .from("products")
+                .select("id,name,description,price_cents,category,icon,image_url,available")
+                .eq("available", true);
+        if (response.error) throw response.error;
+        if (!Array.isArray(response.data) || !response.data.length) {
+                if (grid) grid.removeAttribute("aria-busy");
+                renderMenu(activeSearch);
+                const feedback = document.getElementById("search-feedback");
+                if (feedback) feedback.textContent = "Nenhum produto disponível no momento.";
+                return;
+        }
+        catalogProductsOverride = response.data.map(function (product) {
+                return {
+                    id: String(product.id),
+                    name: String(product.name || "Produto"),
+                    description: String(product.description || ""),
+                    price: Number(product.price_cents) / 100,
+                    category: String(product.category || "Outros"),
+                    icon: String(product.icon || "lunch_dining"),
+                    image: typeof product.image_url === "string" ? product.image_url : ""
+                };
+        }).filter(function (product) {
+                return product.id && Number.isFinite(product.price) && product.price >= 0;
+        });
+        renderCategoryFilters();
+        renderMenu(activeSearch);
+    } catch (error) {
+        console.warn("Catálogo remoto indisponível; usando o catálogo local.", error);
+        renderMenu(activeSearch);
+        initializeCatalogCategories();
+        const feedback = document.getElementById("search-feedback");
+        if (feedback) feedback.textContent = "Não foi possível atualizar o catálogo. Exibindo os produtos disponíveis localmente.";
+    } finally {
+        grid.removeAttribute("aria-busy");
     }
 }
 
@@ -420,7 +651,8 @@ function updateMobileCartBar(cart) {
     const count = cart.reduce(function (total, item) { return total + item.quantity; }, 0);
     const countElement = bar.querySelector(".mobile-cart-count");
     const totalElement = bar.querySelector(".mobile-cart-total");
-    bar.hidden = count === 0;
+    const isCheckoutPage = /(?:carrinho|finalizar-compra)\.html$/.test(window.location.pathname);
+    bar.hidden = count === 0 || isCheckoutPage;
     if (countElement) countElement.textContent = count === 1 ? "1 item" : count + " itens";
     if (totalElement) {
         totalElement.textContent = hasUnpricedComboDrink(cart)
@@ -713,10 +945,18 @@ function getDeliveryQuote(neighborhood, subtotalCents) {
     const feeCents = key ? feeMap[key] : delivery.fixedFeeCents;
     if (!Number.isSafeInteger(feeCents) || feeCents < 0) return { configured: false, supported: true, feeCents: null };
     const minimum = delivery.minimumOrderCents;
+    let effectiveFeeCents = feeCents;
+    const freeDelivery = (restaurantConfig.promotions || []).find(function (promotion) {
+        return promotion && promotion.type === "freeDelivery"
+            && Number.isSafeInteger(promotion.minimumOrderCents)
+            && promotion.minimumOrderCents >= 0
+            && subtotalCents >= promotion.minimumOrderCents;
+    });
+    if (freeDelivery) effectiveFeeCents = 0;
     return {
         configured: true,
         supported: true,
-        feeCents: feeCents,
+        feeCents: effectiveFeeCents,
         minimumOrderCents: Number.isSafeInteger(minimum) && minimum >= 0 ? minimum : null,
         amountMissingCents: Number.isSafeInteger(minimum) && minimum >= 0 ? Math.max(0, minimum - subtotalCents) : 0
     };
@@ -739,6 +979,111 @@ function getRestaurantStatus(date) {
     return (hours.days.includes(day) && current >= opens) || (hours.days.includes(previousDay) && current < closes);
 }
 
+function getNextOpeningText(date) {
+    const hours = restaurantConfig && restaurantConfig.openingHours;
+    if (!hours || !Array.isArray(hours.days) || !hours.days.length || !/^([01]\d|2[0-3]):([0-5]\d)$/.test(hours.opensAt || "")) return null;
+    const parseTime = function (value) {
+        const match = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(value);
+        return match ? Number(match[1]) * 60 + Number(match[2]) : null;
+    };
+    const opens = parseTime(hours.opensAt);
+    const closes = parseTime(hours.closesAt);
+    if (opens === null || closes === null || opens === closes) return null;
+    const current = date.getHours() * 60 + date.getMinutes();
+    const day = date.getDay();
+    if (opens < closes && hours.days.includes(day) && current < opens) return "Fechado · abre hoje às " + hours.opensAt;
+    for (let offset = 1; offset <= 7; offset += 1) {
+        const next = (day + offset) % 7;
+        if (hours.days.includes(next)) {
+            const label = offset === 1 ? "amanhã" : ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"][next];
+            return "Fechado · abre " + label + " às " + hours.opensAt;
+        }
+    }
+    return null;
+}
+
+function ensureHeaderRestaurantStatus() {
+    document.querySelectorAll(".header-actions").forEach(function (actions) {
+        let status = actions.querySelector("[data-header-status]");
+        if (!status) {
+            status = document.createElement("span");
+            status.className = "header-restaurant-status";
+            status.setAttribute("data-header-status", "");
+            status.setAttribute("role", "status");
+            actions.insertBefore(status, actions.firstChild);
+        }
+        const open = getRestaurantStatus(new Date());
+        const hours = restaurantConfig.openingHours || {};
+        const nextOpening = getNextOpeningText(new Date());
+        status.textContent = open === null
+            ? "Horário não informado"
+            : open ? "Aberto agora · fecha às " + hours.closesAt : (nextOpening || "Fechado agora");
+        status.classList.toggle("open", open === true);
+        status.classList.toggle("closed", open === false);
+        status.classList.toggle("neutral", open === null);
+    });
+}
+
+function renderDeliveryInfo() {
+    const band = document.getElementById("delivery-info");
+    if (!band) return;
+    const delivery = restaurantConfig.delivery || {};
+    const items = [];
+    if (Number.isInteger(delivery.estimatedTimeMinutes) && delivery.estimatedTimeMinutes > 0) {
+        items.push({ icon: "schedule", text: delivery.estimatedTimeMinutes + " min" });
+    }
+    if (Number.isSafeInteger(delivery.fixedFeeCents) && delivery.fixedFeeCents >= 0) {
+        items.push({ icon: "delivery_dining", text: "Entrega " + formatPrice(delivery.fixedFeeCents / 100) });
+    } else if (Object.keys(delivery.neighborhoodFeesCents || {}).length) {
+        items.push({ icon: "delivery_dining", text: "Entrega por bairro" });
+    }
+    if (Number.isSafeInteger(delivery.minimumOrderCents) && delivery.minimumOrderCents >= 0) {
+        items.push({ icon: "shopping_bag", text: "Pedido mínimo " + formatPrice(delivery.minimumOrderCents / 100) });
+    }
+    if (Array.isArray(restaurantConfig.promotions)) {
+        restaurantConfig.promotions.slice(0, 2).forEach(function (promotion) {
+            const label = promotion && (typeof promotion.title === "string" ? promotion.title : promotion.label);
+            if (typeof label === "string" && label.trim()) {
+                items.push({ icon: "sell", text: label.trim() });
+            }
+        });
+    }
+    band.replaceChildren();
+    if (!items.length) {
+        band.hidden = true;
+        return;
+    }
+    band.hidden = false;
+    items.forEach(function (item) {
+        const span = document.createElement("span");
+        span.className = "delivery-info-item";
+        const icon = document.createElement("span");
+        icon.className = "material-symbols-outlined";
+        icon.setAttribute("aria-hidden", "true");
+        icon.textContent = item.icon;
+        span.append(icon, document.createTextNode(item.text));
+        band.appendChild(span);
+    });
+}
+
+function ensureFloatingWhatsApp() {
+    const number = String(restaurantConfig.whatsappNumber || "").replace(/\D/g, "");
+    if (!number) return;
+    let button = document.getElementById("floating-whatsapp");
+    if (!button) {
+        button = document.createElement("a");
+        button.id = "floating-whatsapp";
+        button.className = "floating-whatsapp";
+        button.target = "_blank";
+        button.rel = "noopener noreferrer";
+        button.setAttribute("aria-label", "Contato pelo WhatsApp");
+        button.innerHTML = '<span class="material-symbols-outlined" aria-hidden="true">chat</span>';
+        document.body.appendChild(button);
+    }
+    const digits = number.startsWith("55") ? number : "55" + number;
+    button.href = "https://wa.me/" + digits;
+}
+
 function initializeRestaurantInfo() {
     const config = restaurantConfig || {};
     document.querySelectorAll("[data-restaurant-phone]").forEach(function (element) {
@@ -755,11 +1100,19 @@ function initializeRestaurantInfo() {
     });
     document.querySelectorAll("[data-restaurant-status]").forEach(function (element) {
         const open = getRestaurantStatus(new Date());
+        const nextOpening = getNextOpeningText(new Date());
         element.textContent = open === null
-            ? "Horário de atendimento não informado."
-            : open ? "Aberto agora." : "Fechado no momento. Novos pedidos estão bloqueados.";
+            ? "Horário não informado"
+            : open
+                ? "Aberto agora · fecha às " + config.openingHours.closesAt
+                : nextOpening || "Fechado agora";
         element.classList.toggle("closed", open === false);
+        element.classList.toggle("neutral", open === null);
     });
+
+    ensureHeaderRestaurantStatus();
+    renderDeliveryInfo();
+    ensureFloatingWhatsApp();
 }
 
 function renderCheckout() {
@@ -826,7 +1179,9 @@ function updateDeliverySummary(subtotalCents, pricingPending) {
             ? "A entrega ainda não está disponível para este endereço."
             : quote.amountMissingCents > 0
                 ? "Pedido mínimo: " + formatPrice(quote.minimumOrderCents / 100) + ". Faltam " + formatPrice(quote.amountMissingCents / 100) + "."
-                : "Taxa de entrega conforme atendimento do estabelecimento.";
+                : quote.feeCents === 0
+                    ? "Entrega grátis conforme promoção configurada."
+                    : "Taxa de entrega conforme atendimento do estabelecimento.";
 }
 
 function initializeCheckout() {
@@ -1310,6 +1665,8 @@ function updateCart(productId, action, itemOptions, itemKey) {
     if (saveCart(updatedCart)) {
         updateCartCount(updatedCart);
         renderCart();
+        renderFeaturedProducts();
+        renderMenu(activeSearch);
         return true;
     }
     showMessage(
@@ -1395,6 +1752,30 @@ function initializeSearch() {
             renderMenu(catalogInput.value);
         });
     }
+}
+
+function initializeCatalogCategories() {
+    document.querySelectorAll("[data-category-jump]").forEach(function (button) {
+        const category = button.dataset.categoryJump;
+        const hasProducts = getCatalogProducts().some(function (product) {
+            return product.category === category;
+        });
+        if (!hasProducts) {
+            button.hidden = true;
+            return;
+        }
+        button.addEventListener("click", function () {
+            activeCategory = category;
+            const filters = document.querySelector(".category-filters");
+            if (!filters) {
+                window.location.href = "./cardapio.html?categoria=" + encodeURIComponent(category);
+                return;
+            }
+            renderCategoryFilters();
+            renderMenu(activeSearch);
+            filters.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+    });
 }
 
 function showAuthError(error) {
@@ -1504,6 +1885,30 @@ function initializeRegistration() {
 
     const message = document.getElementById("msg-cadastro");
     const submitButton = form.querySelector('button[type="submit"]');
+    const password = document.getElementById("cadastro-senha");
+    const confirmation = document.getElementById("cadastro-confirmar");
+    let confirmationStatus = document.getElementById("password-confirmation-status");
+    if (!confirmationStatus && confirmation) {
+        confirmationStatus = document.createElement("small");
+        confirmationStatus.id = "password-confirmation-status";
+        confirmationStatus.className = "form-hint";
+        confirmationStatus.setAttribute("aria-live", "polite");
+        confirmation.parentNode.appendChild(confirmationStatus);
+    }
+    const validatePasswords = function () {
+        if (!password || !confirmation || !confirmationStatus) return;
+        if (!confirmation.value) {
+            confirmationStatus.textContent = "";
+            confirmation.setCustomValidity("");
+            return;
+        }
+        const matches = password.value === confirmation.value;
+        confirmationStatus.textContent = matches ? "As senhas coincidem." : "As senhas não coincidem.";
+        confirmationStatus.style.color = matches ? "var(--color-success)" : "var(--brand-red)";
+        confirmation.setCustomValidity(matches ? "" : "As senhas não coincidem.");
+    };
+    if (password) password.addEventListener("input", validatePasswords);
+    if (confirmation) confirmation.addEventListener("input", validatePasswords);
     form.addEventListener("submit", async function (event) {
         event.preventDefault();
         if (!form.reportValidity()) return;
@@ -2026,15 +2431,19 @@ document.addEventListener("DOMContentLoaded", function () {
     const year = document.getElementById("ano");
     if (year) year.textContent = String(new Date().getFullYear());
 
+    const categoryFromUrl = new URLSearchParams(window.location.search).get("categoria");
+    if (categoryFromUrl && catalogCategories.includes(categoryFromUrl)) activeCategory = categoryFromUrl;
     renderFeaturedProducts();
     initializeCarousel();
     renderCategoryFilters();
     renderMenu(new URLSearchParams(window.location.search).get("q") || "");
+    renderPopularMenu();
     updateCartCount(loadCart());
     renderCart();
     initializeTheme();
     initializeMenu();
     initializeSearch();
+    initializeCatalogCategories();
     ensureHeaderAccountControls();
     initializeLogin();
     initializeRegistration();
@@ -2042,6 +2451,7 @@ document.addEventListener("DOMContentLoaded", function () {
     initializeCheckout();
     initializeAddressesPage();
     initializeRestaurantInfo();
+    loadCatalogFromSupabase();
     if (document.querySelector("[data-restaurant-status]")) {
         window.setInterval(initializeRestaurantInfo, 60000);
     }

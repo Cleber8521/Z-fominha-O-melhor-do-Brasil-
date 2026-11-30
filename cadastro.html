@@ -17,11 +17,12 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined">
 </head>
 <body class="auth-page">
+    <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
     <header class="header">
         <div class="header-container">
             <a href="./index.html" class="logo">
                 <img src="./Assets/logo-ze-fominha.jpg" alt="Logo do Zé Fominha">
-                <span class="logo-text"><span class="logo-title">Zé Fominha</span><span class="logo-subtitle">O melhor delivery</span></span>
+                <span class="logo-text"><span class="logo-title">Zé Fominha</span><span class="logo-subtitle">Matando sua fome!</span></span>
             </a>
             <nav class="main-nav" id="main-nav" aria-label="Navegação principal">
                 <a href="./index.html" class="nav-link">Início</a><a href="./cardapio.html" class="nav-link">Cardápio</a>
@@ -42,7 +43,7 @@
             </div>
         </div>
     </header>
-    <main class="auth-main">
+    <main class="auth-main" id="conteudo">
         <section class="auth-card" aria-labelledby="auth-title">
             <span class="page-tag">Crie sua conta</span>
             <h1 class="auth-title" id="auth-title">Cadastre-se no Zé Fominha</h1>
@@ -91,9 +92,9 @@
         </div>
         <p class="footer-copy">&copy; <span id="ano"></span> Zé Fominha. Todos os direitos reservados.</p>
     </footer>
-    <script src="./js/config.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="./js/supabase-config.js"></script>
-    <script src="./js/script.js"></script>
+    <script defer src="./js/config.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4"></script>
+    <script defer src="./js/supabase-config.js"></script>
+    <script defer src="./js/script.js"></script>
 </body>
 </html>

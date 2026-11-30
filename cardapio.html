@@ -17,11 +17,12 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined">
 </head>
 <body>
+    <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
     <header class="header">
         <div class="header-container">
             <a href="./index.html" class="logo">
                 <img src="./Assets/logo-ze-fominha.jpg" alt="Logo do Zé Fominha">
-                <span class="logo-text"><span class="logo-title">Zé Fominha</span><span class="logo-subtitle">O melhor delivery</span></span>
+                <span class="logo-text"><span class="logo-title">Zé Fominha</span><span class="logo-subtitle">Matando sua fome!</span></span>
             </a>
             <nav class="main-nav" id="main-nav" aria-label="Navegação principal">
                 <a href="./index.html" class="nav-link">Início</a>
@@ -32,10 +33,6 @@
                 <a href="./entrar.html" class="nav-link nav-link-mobile">Acessar conta</a>
             </nav>
             <div class="header-actions">
-                <form class="search-box" id="search-form" role="search">
-                    <input type="search" id="search-query" name="q" placeholder="Buscar no cardápio" aria-label="Buscar no cardápio">
-                    <button class="search-submit" type="submit" aria-label="Pesquisar"><span class="material-symbols-outlined" aria-hidden="true">search</span></button>
-                </form>
                 <a href="./cadastro.html" class="btn-primary">Cadastrar conta</a>
                 <a href="./entrar.html" class="btn-primary">Acessar conta</a>
                 <a href="./carrinho.html" class="header-cart" aria-label="Abrir carrinho">
@@ -48,7 +45,7 @@
         </div>
     </header>
 
-    <main>
+    <main id="conteudo">
         <section class="page-hero menu-hero">
             <div class="container">
                 <span class="page-tag">Feito para matar a fome</span>
@@ -58,6 +55,7 @@
         </section>
         <section class="menu-section">
             <div class="container">
+                <div class="delivery-info" id="delivery-info" aria-label="Informações de entrega" hidden></div>
                 <div class="catalog-search-bar">
                     <label for="catalog-query">Pesquisar produtos</label>
                     <form class="search-box" role="search">
@@ -67,7 +65,16 @@
                 </div>
                 <div class="category-filters" id="category-filters" aria-label="Filtrar por categoria"></div>
                 <p class="search-feedback" id="search-feedback" aria-live="polite"></p>
-                <div class="product-grid" id="menu-grid" aria-live="polite"></div>
+                <div class="product-grid" id="menu-grid" aria-live="polite" aria-busy="true">
+                    <div class="catalog-skeleton" role="status" aria-label="Carregando cardápio">
+                        <div class="catalog-skeleton-card"></div>
+                        <div class="catalog-skeleton-card"></div>
+                        <div class="catalog-skeleton-card"></div>
+                    </div>
+                </div>
+                <noscript>
+                    <p class="form-message">O cardápio interativo precisa de JavaScript. Use os produtos já destacados na página inicial ou habilite o JavaScript para pesquisar e personalizar pedidos.</p>
+                </noscript>
             </div>
         </section>
         <section class="menu-poster container">
@@ -95,8 +102,6 @@
         <p class="footer-copy">&copy; <span id="ano"></span> Zé Fominha. Todos os direitos reservados.</p>
     </footer>
     <script src="./js/config.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="./js/supabase-config.js"></script>
     <script src="./js/script.js"></script>
 </body>
 </html>

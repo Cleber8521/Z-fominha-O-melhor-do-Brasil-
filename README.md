@@ -73,3 +73,17 @@ Abra `index.html` no navegador ou use uma extensão como Live Server no VS Code.
 ├── entrar.html
 └── style.css
 ```
+
+## Supabase seguro
+
+O arquivo `SUPABASE.sql` contém a estrutura recomendada de produtos, endereços, pedidos e itens. Ele define RLS para permitir que cada usuário autenticado leia somente seus próprios dados e que o catálogo disponível seja público. A função `create_order` recalcula os itens usando `price_cents` do banco.
+
+Etapas manualmente no painel do Supabase:
+
+1. Crie o projeto e execute `SUPABASE.sql` no SQL Editor.
+2. Confirme que a autenticação por e-mail está habilitada e configure o provedor, confirmação e URL de redirecionamento.
+3. Cadastre os produtos reais na tabela `products`, incluindo `price_cents`, categoria e `available`.
+4. No primeiro carregamento, mantenha a chave publicável e a URL em `js/supabase-config.js`; nunca coloque `service_role` ou secret keys no frontend.
+5. Configure entrega e estoque comercial em `js/config.js` somente após confirmar os dados reais.
+
+Ainda não é seguro declarar que pedidos comerciais estão totalmente integrados até o painel publicar a função e o frontend chamá-la. O fluxo atual prepara pedidos pelo WhatsApp e não envia nem confirma pedidos automaticamente.

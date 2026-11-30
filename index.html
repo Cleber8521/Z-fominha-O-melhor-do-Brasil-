@@ -41,6 +41,7 @@
 </head>
 
 <body>
+    <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
     <!-- Tudo o que o usuário vê e interage fica aqui -->
 
     <header class="header">
@@ -57,7 +58,7 @@
 
                 <span class="logo-text">
                     <span class="logo-tittle">Zé Fominha</span>
-                    <span class="Logo-subtitle">O melhor delivery</span>
+                    <span class="Logo-subtitle">Matando sua fome!</span>
                 </span>
 
             </a>
@@ -80,13 +81,17 @@
                 <!-- Agrupa os botões de busca e botão CTA -->
 
                 <form class="search-box" id="search-form" role="search">
-                    <input type="search" id="search-query" name="q" placeholder="Buscar no cardápio" aria-label="Buscar no cardápio">
+                    <label class="visually-hidden" for="search-query">Buscar no cardápio</label>
+                    <input type="search" id="search-query" name="q" placeholder="Buscar" aria-label="Buscar no cardápio">
                     <button class="search-submit" type="submit" aria-label="Pesquisar">
                         <span class="material-symbols-outlined" aria-hidden="true">search</span>
                     </button>
                 </form>
 
-                <a href="./entrar.html" class="btn-primary header-login" id="account-login">Entrar</a>
+                <a href="./entrar.html" class="header-account header-login" id="account-login" aria-label="Acessar conta">
+                    <span class="material-symbols-outlined" aria-hidden="true">person</span>
+                    <span>Entrar</span>
+                </a>
                 <span class="user-greeting" id="user-greeting" hidden></span>
                 <button type="button" class="btn-primary" id="btn-logout" hidden>Sair</button>
                 <span class="auth-status" id="auth-status" role="status" aria-live="polite" hidden></span>
@@ -95,7 +100,7 @@
                     <span>Carrinho</span>
                     <span class="cart-count" id="cart-count" aria-live="polite">0</span>
                 </a>
-                <button type="button" id="btn-tema" class="btn-primary" aria-pressed="false" aria-label="Ativar modo escuro" title="Ativar modo escuro">🌙</button>
+                <button type="button" id="btn-tema" class="theme-icon" aria-pressed="false" aria-label="Ativar modo escuro" title="Ativar modo escuro">🌙</button>
                 <button type="button" class="hamburguer" id="btn-menu" aria-expanded="false" aria-controls="main-nav" aria-label="Abrir menu">☰</button>
 
             </div>
@@ -107,7 +112,7 @@
          "Hero" é a primeira seção grande do site,
          que apresenta a proposta principal da página. -->
 
-    <main>
+    <main id="conteudo">
         <!-- Tag semântica: o conteúdo PRINCIPAL da página -->
 
         <section class="hero">
@@ -131,7 +136,6 @@
                         aquele lanche especial que você merece.
                         Peça agora e receba no conforto da sua casa!
                     </p>
-                    <p class="restaurant-status hero-status" data-restaurant-status role="status">Horário de atendimento não informado.</p>
 
                     <div class="hero-buttons">
                         <!-- Links com aparência de botão -->
@@ -141,8 +145,6 @@
                             <!-- Ícone: seta para a direita -->
                             <span class="material-symbols-outlined icon-sm" aria-hidden="true">arrow_forward</span>
                         </a>
-
-                        <a href="./cardapio.html" class="btn-hero-outline">Ver cardápio</a>
 
                     </div>
 
@@ -167,8 +169,8 @@
                                 <span class="material-symbols-outlined" aria-hidden="true">restaurant</span>
                             </span>
                             <div>
-                                <strong>Sabor incrível</strong>
-                                <small>Feito com carinho</small>
+                                <strong>Pedido simples</strong>
+                                <small>Escolha e personalize</small>
                             </div>
                         </li>
 
@@ -178,8 +180,8 @@
                                 <span class="material-symbols-outlined" aria-hidden="true">payments</span>
                             </span>
                             <div>
-                                <strong>Preço justo</strong>
-                                <small>Qualidade e economia</small>
+                                <strong>WhatsApp</strong>
+                                <small>Envio direto</small>
                             </div>
                         </li>
 
@@ -187,153 +189,37 @@
                 </div>
 
                 <!-- Lado direito: imagem ilustrativa -->
-                <div class="hero-image">
-                    <div class="hero-logo-card">
-                        <img src="./Assets/logo-ze-fominha.jpg" alt="Logo oficial do Zé Fominha">
+                <div class="hero-image" id="destaques">
+                    <div class="carousel featured-carousel hero-featured-carousel" id="featured-carousel" role="region" aria-label="Mais pedidos do cardápio" aria-roledescription="carrossel">
+                        <div class="course-list featured-slides" id="course-list" aria-live="polite" hidden></div>
+                        <div class="featured-dots" id="featured-dots" aria-label="Selecionar prato em destaque"></div>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- ---------------- PRODUTOS EM DESTAQUE ---------------- -->
-        <section class="courses" id="destaques">
+        <div class="container delivery-info" id="delivery-info" aria-label="Informações de entrega" hidden></div>
+
+        <nav class="catalog-category-nav home-category-nav" aria-label="Categorias do cardápio">
+            <button type="button" data-category-jump="Hambúrguer">Lanches</button>
+            <button type="button" data-category-jump="Combo">Combos</button>
+            <button type="button" data-category-jump="Hot dog">Hot Dogs</button>
+            <button type="button" data-category-jump="Porção">Porções</button>
+            <button type="button" data-category-jump="Bebida">Bebidas</button>
+        </nav>
+
+        <section class="popular-menu" id="mais-populares" aria-labelledby="popular-menu-title">
             <div class="container">
-
-                <!-- Título à esquerda e link à direita -->
-                <div class="section-header">
-                    <h2 class="section-title">Os queridinhos do Zé</h2>
-                    <!-- h2: título de cada seção -->
-
-                    <a href="./cardapio.html" class="link-arrow">
-                        Ver cardápio completo
-                        <span class="material-symbols-outlined icon-sm" aria-hidden="true">arrow_forward</span>
-                    </a>
-                </div>
-
-                <!-- Carrossel: lista de cards + botões de seta -->
-                <div class="carousel">
-
-                    <div class="course-list" id="course-list">
-
-                        <!-- CARD 1 -->
-                        <article class="course-card">
-                            <!-- article: conteúdo que faz sentido sozinho, como um card -->
-
-                            <div class="course-icon icon-orange">
-                                <!-- Ícone: hambúrguer -->
-                                <span class="material-symbols-outlined" aria-hidden="true">lunch_dining</span>
-                            </div>
-
-                            <h3 class="course-title">X-Burguer</h3>
-                            <p class="course-text">Pão macio, hambúrguer artesanal, queijo, alface, tomate e molho especial.</p>
-
-                            <div class="course-info">
-                                <span class="course-level">Mais vendido</span>
-                                <span class="course-lessons">R$ 22,90</span>
-                            </div>
-                        </article>
-
-
-                        <!-- CARD 2 -->
-                        <article class="course-card">
-                            <div class="course-icon icon-yellow">
-                                <!-- Ícone: fast food -->
-                                <span class="material-symbols-outlined" aria-hidden="true">fastfood</span>
-                            </div>
-
-                            <h3 class="course-title">X-Bacon</h3>
-                            <p class="course-text">Hambúrguer artesanal, queijo derretido, bacon crocante e molho especial.</p>
-
-                            <div class="course-info">
-                                <span class="course-level">Especial do Zé</span>
-                                <span class="course-lessons">R$ 27,90</span>
-                            </div>
-                        </article>
-
-
-                        <!-- CARD 3 -->
-                        <article class="course-card">
-                            <div class="course-icon icon-green">
-                                <!-- Ícone: acompanhamento -->
-                                <span class="material-symbols-outlined" aria-hidden="true">tapas</span>
-                            </div>
-
-                            <h3 class="course-title">Batata Frita</h3>
-                            <p class="course-text">Batatas crocantes por fora e macias por dentro. Uma delícia!</p>
-
-                            <div class="course-info">
-                                <span class="course-level">Acompanhamento</span>
-                                <span class="course-lessons">R$ 15,00</span>
-                            </div>
-                        </article>
-
-
-                        <!-- CARD 4 -->
-                        <article class="course-card">
-                            <div class="course-icon icon-blue">
-                                <!-- Ícone: pizza -->
-                                <span class="material-symbols-outlined" aria-hidden="true">local_pizza</span>
-                            </div>
-
-                            <h3 class="course-title">Pizza Especial</h3>
-                            <p class="course-text">Massa saborosa, muito queijo e ingredientes selecionados.</p>
-
-                            <div class="course-info">
-                                <span class="course-level">Favorito</span>
-                                <span class="course-lessons">R$ 39,90</span>
-                            </div>
-                        </article>
-
-
-                        <!-- CARD 5 -->
-                        <article class="course-card">
-                            <div class="course-icon icon-purple">
-                                <!-- Ícone: bebida -->
-                                <span class="material-symbols-outlined" aria-hidden="true">local_cafe</span>
-                            </div>
-
-                            <h3 class="course-title">Milk-shake</h3>
-                            <p class="course-text">Milk-shake cremoso e geladinho, perfeito para acompanhar seu lanche.</p>
-
-                            <div class="course-info">
-                                <span class="course-level">Bebida especial</span>
-                                <span class="course-lessons">R$ 14,90</span>
-                            </div>
-                        </article>
-
-
-                        <!-- CARD 6 -->
-                        <article class="course-card">
-                            <div class="course-icon icon-orange">
-                                <!-- Ícone: refrigerante -->
-                                <span class="material-symbols-outlined" aria-hidden="true">local_drink</span>
-                            </div>
-
-                            <h3 class="course-title">Refrigerante</h3>
-                            <p class="course-text">Bebida gelada para deixar seu pedido ainda mais completo.</p>
-
-                            <div class="course-info">
-                                <span class="course-level">Bebida</span>
-                                <span class="course-lessons">R$ 7,00</span>
-                            </div>
-                        </article>
-
+                <header class="popular-menu-heading">
+                    <div>
+                        <h2 class="section-title" id="popular-menu-title">Os mais pedidos do momento</h2>
+                        <p>Uma seleção de destaques do nosso cardápio.</p>
                     </div>
-
-                    <!-- Botão de seta para VOLTAR (esquerda) -->
-                    <button type="button" class="carousel-btn carousel-prev" id="btn-prev" aria-label="Produtos anteriores">
-                        <span class="material-symbols-outlined" aria-hidden="true">chevron_left</span>
-                    </button>
-
-                    <!-- Botão de seta usado pelo JavaScript para rolar os cards -->
-                    <button type="button" class="carousel-btn carousel-next" id="btn-next" aria-label="Próximos produtos">
-                        <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
-                    </button>
-
-                </div>
+                    <a class="popular-menu-link" href="./cardapio.html">Ver cardápio completo</a>
+                </header>
+                <div class="product-grid popular-menu-grid" id="popular-menu-grid" aria-live="polite"></div>
             </div>
         </section>
-
 
         <!-- ---------------- POR QUE ESCOLHER O ZÉ ---------------- -->
         <section class="why" id="por-que">
@@ -343,38 +229,26 @@
                 <div class="why-grid">
 
                     <div class="why-item">
-                        <!-- Ícone: delivery -->
                         <span class="material-symbols-outlined why-icon" aria-hidden="true">delivery_dining</span>
                         <div>
-                            <h3>Entrega rápida</h3>
-                            <p>Seu pedido chega até você com praticidade e todo cuidado.</p>
+                            <h3>Entrega informada</h3>
+                            <p>Taxa e área aparecem no checkout conforme a configuração.</p>
                         </div>
                     </div>
 
                     <div class="why-item">
-                        <!-- Ícone: restaurante -->
                         <span class="material-symbols-outlined why-icon why-icon-green" aria-hidden="true">restaurant</span>
                         <div>
-                            <h3>Ingredientes de qualidade</h3>
-                            <p>Produtos selecionados para proporcionar uma experiência deliciosa.</p>
+                            <h3>Personalização</h3>
+                            <p>Escolha adicionais, bebidas e observações disponíveis.</p>
                         </div>
                     </div>
 
                     <div class="why-item">
-                        <!-- Ícone: coração -->
                         <span class="material-symbols-outlined why-icon" aria-hidden="true">favorite</span>
                         <div>
-                            <h3>Feito com carinho</h3>
-                            <p>Cada pedido preparado pensando na sua satisfação.</p>
-                        </div>
-                    </div>
-
-                    <div class="why-item">
-                        <!-- Ícone: sacola de compras -->
-                        <span class="material-symbols-outlined why-icon why-icon-green" aria-hidden="true">shopping_bag</span>
-                        <div>
                             <h3>Pedido fácil</h3>
-                            <p>Escolha seus produtos e faça seu pedido de maneira simples e rápida.</p>
+                            <p>Revise os itens e prepare sua mensagem pelo WhatsApp.</p>
                         </div>
                     </div>
 
@@ -448,7 +322,6 @@
                    fa-instagram = qual ícone mostrar -->
             <div class="footer-column">
                 <h4>Restaurante</h4>
-                <p class="restaurant-status" data-restaurant-status role="status">Horário de atendimento não informado.</p>
                 <p>Telefone: <span data-restaurant-phone>Não informado</span></p>
                 <p>Instagram: <span data-restaurant-instagram>Não informado</span></p>
             </div>
@@ -460,10 +333,10 @@
         </p>
     </footer>
 
-    <script src="./js/config.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="./js/supabase-config.js"></script>
-    <script src="./js/script.js"></script>
+    <script defer src="./js/config.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4"></script>
+    <script defer src="./js/supabase-config.js"></script>
+    <script defer src="./js/script.js"></script>
     <!-- Conecta o arquivo JavaScript responsável pelas interações da página -->
 
 </body>

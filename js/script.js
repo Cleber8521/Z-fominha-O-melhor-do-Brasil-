@@ -238,10 +238,29 @@ function createProductCard(product, compact) {
     };
     const productImages = {
         "agua": "./Assets/products/agua.png",
+        "batata-frita": "./Assets/products/batata-frita.png",
+        "calabresa-acebolada": "./Assets/products/calabresa-acebolada.png",
+        "combo-x-bacon": "./Assets/products/combo-x-bacon.webp",
+        "combo-x-burguer": "./Assets/products/combo-x-burguer.jpg",
+        "combo-x-egg": "./Assets/products/combo-x-egg.webp",
         "combo-x-tudo": "./Assets/products/combo-x-tudo.png",
+        "frango-passarinho": "./Assets/products/frango-a-passarinho.png",
+        "hot-dog": "./Assets/products/hot-dog-simples.png",
+        "hot-dog-duplo": "./Assets/products/hot-dog-duplo.webp",
+        "hot-dog-especial": "./Assets/products/hot-dog-especial.webp",
+        "nuggets": "./Assets/products/nuggets.webp",
+        "onion-rings": "./Assets/products/onion-rings.webp",
+        "refri-1l": "./Assets/products/refrigerante-1-litro.png",
+        "refri-600": "./Assets/products/refrigerante-600-ml.png",
+        "refri-lata": "./Assets/products/refrigerante-em-lata.png",
+        "suco": "./Assets/products/suco-natural.webp",
+        "x-bacon": "./Assets/products/x-bacon.png",
         "x-burguer": "./Assets/products/x-burguer.png",
-        "x-egg": "./Assets/products/x-egg.png",
-        "x-salada": "./Assets/products/x-salada.png"
+        "x-calabresa": "./Assets/products/x-calabresa.png",
+        "x-egg": "./Assets/products/x-egg.webp",
+        "x-frango": "./Assets/products/x-frango.png",
+        "x-salada": "./Assets/products/x-salada.png",
+        "x-tudo": "./Assets/products/x-tudo.png"
     };
     const imagePath = product.image || productImages[product.id] || categoryImages[product.category];
     if (imagePath) {

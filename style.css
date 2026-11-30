@@ -3741,17 +3741,19 @@ body.escuro .catalog-category-nav button {
     transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease, transform 180ms ease;
 }
 
-.home-category-icon {
-    display: grid;
+.home-category-nav .home-category-icon {
+    display: flex;
     width: 48px;
     height: 48px;
-    place-items: center;
+    align-items: center;
+    justify-content: center;
     border: 1px solid rgba(187, 13, 13, 0.12);
     border-radius: 50%;
     background: #fff3e3;
     color: var(--brand-red);
     font-size: 25px;
-    transition: transform 180ms ease, background-color 180ms ease;
+    line-height: 48px;
+    transition: background-color 180ms ease;
 }
 
 .home-category-nav button:hover,
@@ -3766,7 +3768,6 @@ body.escuro .catalog-category-nav button {
 .home-category-nav button:hover .home-category-icon,
 .home-category-nav button.is-active .home-category-icon,
 .home-category-nav button[aria-pressed="true"] .home-category-icon {
-    transform: translateY(-2px);
     background: var(--brand-red);
     color: #fff;
 }
@@ -3935,10 +3936,11 @@ body.escuro .catalog-category-nav button {
         margin-top: 12px;
     }
 
-    .home-category-icon {
+    .home-category-nav .home-category-icon {
         width: 42px;
         height: 42px;
         font-size: 23px;
+        line-height: 42px;
     }
 
     .delivery-info {

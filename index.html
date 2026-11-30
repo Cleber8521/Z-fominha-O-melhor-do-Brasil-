@@ -140,11 +140,12 @@
                     <div class="hero-buttons">
                         <!-- Links com aparência de botão -->
 
-                        <a href="./cardapio.html" class="btn-hero">
+                        <a href="./cardapio.html" class="btn-hero" data-order-entry>
                             Fazer meu pedido
                             <!-- Ícone: seta para a direita -->
                             <span class="material-symbols-outlined icon-sm" aria-hidden="true">arrow_forward</span>
                         </a>
+                        <p class="order-status-notice" data-order-status-notice role="status" hidden></p>
 
                     </div>
 
@@ -242,6 +243,19 @@
             </div>
         </section>
 
+        <section class="combo-menu" id="combo-menu" aria-labelledby="combo-menu-title" hidden>
+            <div class="container">
+                <header class="popular-menu-heading">
+                    <div>
+                        <h2 class="section-title" id="combo-menu-title">Combos</h2>
+                        <p>Opções disponíveis no cardápio para compartilhar ou matar a fome.</p>
+                    </div>
+                    <a class="popular-menu-link" href="./cardapio.html?categoria=Combo">Ver todos</a>
+                </header>
+                <div class="product-grid popular-menu-grid" id="combo-menu-grid" aria-live="polite"></div>
+            </div>
+        </section>
+
         <!-- ---------------- POR QUE ESCOLHER O ZÉ ---------------- -->
         <section class="why" id="por-que">
             <div class="container">
@@ -288,10 +302,11 @@
 
                 <p>Não fique só na vontade. Peça agora no Zé Fominha!</p>
 
-                <a href="./cardapio.html" class="btn-hero">
+                <a href="./cardapio.html" class="btn-hero" data-order-entry>
                     Quero pedir agora
                     <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
                 </a>
+                <p class="order-status-notice" data-order-status-notice role="status" hidden></p>
 
             </div>
         </section>
@@ -330,21 +345,24 @@
             <div class="footer-column">
                 <h4>Atendimento</h4>
                 <ul>
-                    <li><a href="./cardapio.html">Fazer pedido</a></li>
+                    <li><a href="./cardapio.html" data-order-entry>Fazer pedido</a></li>
                     <li><a href="./carrinho.html">Revisar meu pedido</a></li>
                     <li><a href="./sobre.html#atendimento">Sobre o atendimento</a></li>
                 </ul>
             </div>
 
-            <!-- Coluna 4: redes sociais
-                 Ícones do Font Awesome. Funciona igual ao Material Symbols,
-                 mas aqui o ícone é escolhido pela CLASSE:
-                   fa-brands = coleção de marcas
-                   fa-instagram = qual ícone mostrar -->
             <div class="footer-column">
-                <h4>Restaurante</h4>
-                <p>Telefone: <span data-restaurant-phone>Não informado</span></p>
-                <p>Instagram: <span data-restaurant-instagram>Não informado</span></p>
+                <h4>Entrega</h4>
+                <p data-footer-delivery-text>Atendemos em: <span data-footer-delivery-areas></span></p>
+            </div>
+
+            <div class="footer-column">
+                <h4>Fale com a gente</h4>
+                <ul>
+                    <li><a href="#" data-footer-whatsapp hidden>WhatsApp</a></li>
+                    <li><a href="#" data-footer-instagram hidden target="_blank" rel="noopener noreferrer">Instagram</a></li>
+                    <li><a href="./finalizar-compra.html">Opções de pagamento no checkout</a></li>
+                </ul>
             </div>
         </div>
 

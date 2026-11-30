@@ -48,7 +48,7 @@
 html {
     scroll-behavior: smooth;
     width: 100%;
-    overflow-x: hidden;
+    overflow-x: clip;
 }
 
 body {
@@ -57,7 +57,7 @@ body {
     line-height: 1.5;
     background-color: var(--color-bg);
     min-width: 0;
-    overflow-x: hidden;
+    overflow-x: clip;
 }
 
 ul {
@@ -226,6 +226,27 @@ summary:focus-visible,
     position: sticky;
     top: 0;
     z-index: 1000;
+}
+
+.store-status-strip {
+    display: flex;
+    min-height: 30px;
+    align-items: center;
+    justify-content: center;
+    padding: 5px 16px;
+    background: #211b17;
+    color: #f5e7d2;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+}
+
+.store-status-strip.open {
+    color: #a9e3bf;
+}
+
+.store-status-strip.closed {
+    color: #ffd1cc;
 }
 
 .header-container {
@@ -917,7 +938,7 @@ summary:focus-visible,
 .footer-container {
     width: 100%;
     display: grid;
-    grid-template-columns: 2fr 1fr 1fr 1fr;
+    grid-template-columns: 1.8fr repeat(4, minmax(0, 1fr));
     gap: 32px;
     padding-bottom: 40px;
 }
@@ -3400,6 +3421,21 @@ body.escuro.auth-page .header {
     font-weight: 900;
 }
 
+.product-badge[data-badge-type="most-ordered"] {
+    background: var(--brand-red);
+    color: #fff;
+}
+
+.product-badge[data-badge-type="new"] {
+    background: #ffc107;
+    color: #302400;
+}
+
+.product-badge[data-badge-type="combo"] {
+    background: #6f42c1;
+    color: #fff;
+}
+
 .add-to-cart {
     width: 44px;
     min-width: 44px;
@@ -3447,14 +3483,89 @@ body.escuro.auth-page .header {
     right: 20px;
     bottom: 20px;
     z-index: 900;
-    display: grid;
+    display: inline-flex;
     width: 52px;
     height: 52px;
-    place-items: center;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    overflow: hidden;
     border-radius: 50%;
     background: #198754;
     color: #fff;
     box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+    transition: width 180ms ease, gap 180ms ease, border-radius 180ms ease;
+}
+
+.floating-whatsapp .material-symbols-outlined {
+    flex: 0 0 auto;
+    font-size: 25px;
+}
+
+.floating-whatsapp-label {
+    max-width: 0;
+    overflow: hidden;
+    opacity: 0;
+    font-size: 14px;
+    font-weight: 800;
+    white-space: nowrap;
+    transition: max-width 180ms ease, opacity 180ms ease;
+}
+
+.floating-whatsapp:hover,
+.floating-whatsapp:focus-visible {
+    width: 174px;
+    gap: 9px;
+    border-radius: 999px;
+}
+
+.floating-whatsapp:hover .floating-whatsapp-label,
+.floating-whatsapp:focus-visible .floating-whatsapp-label {
+    max-width: 120px;
+    opacity: 1;
+}
+
+.order-status-notice {
+    margin-top: 10px;
+    color: #9d1c16;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.hero .order-status-notice {
+    color: #ffcfcc;
+}
+
+.is-disabled {
+    opacity: 0.52;
+    cursor: not-allowed !important;
+    filter: grayscale(0.35);
+}
+
+button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    filter: grayscale(0.35);
+}
+
+.combo-menu {
+    padding: 38px 0 46px;
+    background: linear-gradient(120deg, rgba(187, 13, 13, 0.06), transparent 62%);
+}
+
+.featured-slide .product-badge[data-badge-type="most-ordered"] {
+    background: var(--brand-red);
+    color: #fff;
+}
+
+.featured-slide .product-badge[data-badge-type="new"] {
+    background: #ffc107;
+    color: #302400;
+}
+
+.featured-slide .product-badge[data-badge-type="combo"] {
+    background: #6f42c1;
+    color: #fff;
 }
 
 body.escuro .delivery-info {
@@ -3577,8 +3688,10 @@ body.escuro .catalog-category-nav button {
 }
 
 .home-category-nav {
+    position: sticky;
     display: block;
-    top: 77px;
+    top: 92px;
+    z-index: 25;
     overflow: visible;
     margin: 8px 0 0;
     padding: 0;
@@ -3667,6 +3780,10 @@ body.escuro .catalog-category-nav button {
 @media (max-width: 768px) {
     .home-category-nav-shell {
         padding: 0 18px;
+    }
+
+    .home-category-nav {
+        top: 74px;
     }
 }
 
@@ -3810,10 +3927,6 @@ body.escuro .catalog-category-nav button {
         min-height: 180px;
     }
 
-    .header-restaurant-status {
-        display: none;
-    }
-
     .catalog-category-nav {
         top: 69px;
     }
@@ -3840,8 +3953,17 @@ body.escuro .catalog-category-nav button {
     .floating-whatsapp {
         right: 12px;
         bottom: 84px;
-        width: 48px;
+        width: auto;
+        min-height: 48px;
         height: 48px;
+        gap: 8px;
+        padding: 0 14px;
+        border-radius: 999px;
+    }
+
+    .floating-whatsapp-label {
+        max-width: 120px;
+        opacity: 1;
     }
 
     .why-grid {
@@ -3857,7 +3979,6 @@ body.escuro .catalog-category-nav button {
     }
 
     .header-actions .search-box,
-    .header-account span:last-child,
     .theme-icon {
         display: none;
     }

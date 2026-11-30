@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Gerencie seu perfil, segurança, pedidos e endereços no Zé Fominha.">
+    <title>Minha conta | Zé Fominha</title>
+    <link rel="icon" href="./Assets/logo-ze-fominha.jpg" type="image/jpeg">
+    <meta name="theme-color" content="#E10D0D">
+    <link rel="stylesheet" href="./style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined">
+</head>
+<body>
+    <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+    <header class="header">
+        <div class="header-container">
+            <a href="./index.html" class="logo">
+                <img src="./Assets/logo-ze-fominha.jpg" alt="Logo do Zé Fominha">
+                <span class="logo-text"><span class="logo-title">Zé Fominha</span><span class="logo-subtitle">Matando sua fome!</span></span>
+            </a>
+            <nav class="main-nav" id="main-nav" aria-label="Navegação principal">
+                <a href="./index.html" class="nav-link">Início</a>
+                <a href="./cardapio.html" class="nav-link">Cardápio</a>
+                <a href="./sobre.html" class="nav-link">Sobre</a>
+                <a href="./carrinho.html" class="nav-link">Carrinho</a>
+            </nav>
+            <div class="header-actions">
+                <a href="./carrinho.html" class="header-cart" aria-label="Abrir carrinho">
+                    <span class="material-symbols-outlined" aria-hidden="true">shopping_cart</span>
+                    <span>Carrinho</span><span class="cart-count" id="cart-count" aria-live="polite">0</span>
+                </a>
+                <button type="button" id="btn-tema" class="theme-icon" aria-pressed="false" aria-label="Ativar modo escuro" title="Ativar modo escuro">🌙</button>
+                <button type="button" class="hamburguer" id="btn-menu" aria-expanded="false" aria-controls="main-nav" aria-label="Abrir menu">☰</button>
+            </div>
+        </div>
+    </header>
+    <main id="conteudo">
+        <section class="page-hero">
+            <div class="container">
+                <span class="page-tag">Sua conta</span>
+                <h1 class="page-title">Minha conta</h1>
+                <p class="page-text">Atualize seus dados e acompanhe seus pedidos.</p>
+            </div>
+        </section>
+        <section class="account-section">
+            <div class="container account-container">
+                <p id="account-loading" class="checkout-card" role="status" aria-live="polite">Verificando sua sessão...</p>
+                <div id="account-content" hidden>
+                    <nav class="account-tabs" aria-label="Seções da conta" role="tablist">
+                        <a href="?aba=perfil" id="account-tab-perfil" data-account-tab="perfil" role="tab" aria-controls="account-panel-perfil" aria-selected="true">Meu perfil</a>
+                        <a href="?aba=pedidos" id="account-tab-pedidos" data-account-tab="pedidos" role="tab" aria-controls="account-panel-pedidos" aria-selected="false">Meus pedidos</a>
+                        <a href="?aba=enderecos" id="account-tab-enderecos" data-account-tab="enderecos" role="tab" aria-controls="account-panel-enderecos" aria-selected="false">Meus endereços</a>
+                        <a href="?aba=seguranca" id="account-tab-seguranca" data-account-tab="seguranca" role="tab" aria-controls="account-panel-seguranca" aria-selected="false">Segurança</a>
+                    </nav>
+                    <p id="account-message" class="form-message" role="status" aria-live="polite" hidden></p>
+
+                    <section id="account-panel-perfil" data-account-panel="perfil" role="tabpanel" aria-labelledby="account-tab-perfil">
+                        <form class="checkout-card account-form" id="account-profile-form">
+                            <h2>Meu perfil</h2>
+                            <div class="checkout-fields">
+                                <div class="form-group checkout-field-full">
+                                    <label for="account-profile-name">Nome</label>
+                                    <input class="form-control" id="account-profile-name" autocomplete="name" minlength="3" maxlength="100" required>
+                                </div>
+                                <div class="form-group checkout-field-full">
+                                    <label for="account-profile-email">E-mail</label>
+                                    <input class="form-control" id="account-profile-email" type="email" autocomplete="email" readonly>
+                                    <small class="form-hint">O e-mail da conta não pode ser alterado aqui.</small>
+                                </div>
+                                <div class="form-group checkout-field-full">
+                                    <label for="account-profile-phone">Telefone com DDD</label>
+                                    <input class="form-control" id="account-profile-phone" type="tel" autocomplete="tel" maxlength="20" required>
+                                </div>
+                            </div>
+                            <button class="btn-form" type="submit">Salvar perfil</button>
+                        </form>
+                    </section>
+
+                    <section id="account-panel-pedidos" data-account-panel="pedidos" role="tabpanel" aria-labelledby="account-tab-pedidos" hidden>
+                        <div class="checkout-card account-orders">
+                            <h2>Meus pedidos</h2>
+                            <p class="account-order-note">O site registra “Enviado ao WhatsApp”. “Confirmado” e os demais status só aparecem após atualização manual pelo restaurante no painel do Supabase. Não há rastreamento nem confirmação automática.</p>
+                            <p class="account-order-note">Os preços e totais são registrados a partir dos dados enviados pelo navegador e não são validados no servidor.</p>
+                            <div id="account-orders-empty" class="account-orders-empty" hidden>
+                                <p>Você ainda não realizou nenhum pedido. Que tal escolher seu hambúrguer favorito?</p>
+                                <a class="btn-hero" href="./cardapio.html">Ver cardápio</a>
+                            </div>
+                            <div id="account-orders-list" class="account-orders-list" hidden></div>
+                        </div>
+                    </section>
+
+                    <section id="account-panel-enderecos" data-account-panel="enderecos" role="tabpanel" aria-labelledby="account-tab-enderecos" hidden>
+                        <div class="addresses-layout account-addresses-layout">
+                            <section class="checkout-card address-form-card" aria-labelledby="address-form-title">
+                                <h2 id="address-form-title">Novo endereço</h2>
+                                <form id="address-form" novalidate>
+                                    <div class="checkout-fields">
+                                        <div class="form-group checkout-field-full"><label for="address-label">Nome do endereço</label><input class="form-control" id="address-label" maxlength="40" placeholder="Ex.: Casa" required></div>
+                                        <div class="form-group"><label for="address-name">Nome do destinatário</label><input class="form-control" id="address-name" autocomplete="name" maxlength="100" required></div>
+                                        <div class="form-group"><label for="address-phone">Telefone</label><input class="form-control" id="address-phone" type="tel" autocomplete="tel" maxlength="20" required></div>
+                                        <div class="form-group checkout-field-full"><label for="address-postal">CEP</label><input class="form-control" id="address-postal" autocomplete="postal-code" inputmode="numeric" maxlength="9" placeholder="00000-000" required><small class="form-hint" id="address-cep-status" aria-live="polite"></small></div>
+                                        <div class="form-group checkout-field-full"><label for="address-street">Rua ou avenida</label><input class="form-control" id="address-street" autocomplete="street-address" maxlength="120" required></div>
+                                        <div class="form-group"><label for="address-number">Número</label><input class="form-control" id="address-number" maxlength="20" required></div>
+                                        <div class="form-group"><label for="address-neighborhood">Bairro</label><input class="form-control" id="address-neighborhood" maxlength="80" required></div>
+                                        <div class="form-group"><label for="address-city">Cidade</label><input class="form-control" id="address-city" maxlength="80" required></div>
+                                        <div class="form-group"><label for="address-state">Estado (UF)</label><input class="form-control" id="address-state" maxlength="2" required></div>
+                                        <div class="form-group checkout-field-full"><label for="address-complement">Complemento <span class="form-hint">(opcional)</span></label><input class="form-control" id="address-complement" maxlength="100"></div>
+                                        <div class="form-group checkout-field-full"><label for="address-reference">Ponto de referência <span class="form-hint">(opcional)</span></label><input class="form-control" id="address-reference" maxlength="120"></div>
+                                    </div>
+                                    <label class="privacy-acceptance"><input type="checkbox" id="address-default"> Definir como endereço padrão</label>
+                                    <p class="form-message" id="address-message" aria-live="polite" hidden></p>
+                                    <div class="address-form-actions">
+                                        <button type="submit" class="btn-form" id="address-submit">Salvar endereço</button>
+                                        <button type="button" class="btn-hero-outline" id="address-cancel" hidden>Cancelar edição</button>
+                                    </div>
+                                </form>
+                            </section>
+                            <section class="address-list-card" aria-labelledby="address-list-title">
+                                <h2 id="address-list-title">Endereços salvos</h2>
+                                <div class="address-list" id="address-list" aria-live="polite"></div>
+                            </section>
+                        </div>
+                    </section>
+
+                    <section id="account-panel-seguranca" data-account-panel="seguranca" role="tabpanel" aria-labelledby="account-tab-seguranca" hidden>
+                        <form class="checkout-card account-form" id="account-password-form">
+                            <h2>Segurança</h2>
+                            <p class="checkout-note">A senha é atualizada diretamente no Supabase e não é salva neste navegador.</p>
+                            <div class="form-group">
+                                <label for="account-new-password">Nova senha</label>
+                                <input class="form-control" id="account-new-password" type="password" autocomplete="new-password" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="account-confirm-password">Confirmar nova senha</label>
+                                <input class="form-control" id="account-confirm-password" type="password" autocomplete="new-password" required>
+                            </div>
+                            <button class="btn-form" type="submit">Atualizar senha</button>
+                        </form>
+                    </section>
+                </div>
+            </div>
+        </section>
+    </main>
+    <dialog class="address-delete-dialog" id="address-delete-dialog" aria-labelledby="address-delete-title">
+        <form method="dialog">
+            <h2 id="address-delete-title">Excluir endereço?</h2>
+            <p id="address-delete-text">Esta ação não poderá ser desfeita.</p>
+            <div class="address-form-actions">
+                <button type="button" class="btn-hero-outline" id="address-delete-cancel">Cancelar</button>
+                <button type="button" class="btn-form address-delete-confirm" id="address-delete-confirm">Excluir</button>
+            </div>
+        </form>
+    </dialog>
+    <dialog class="order-details-dialog" id="order-details-dialog" aria-labelledby="order-details-title">
+        <div class="order-details-header">
+            <h2 id="order-details-title">Detalhes do pedido</h2>
+            <button type="button" class="order-details-close" id="order-details-close" aria-label="Fechar detalhes do pedido">×</button>
+        </div>
+        <div class="order-details-content" id="order-details-content"></div>
+    </dialog>
+    <footer class="footer">
+        <div class="container footer-container">
+            <div class="footer-brand"><a href="./index.html" class="logo"><img src="./Assets/logo-ze-fominha.jpg" alt="Logo do Zé Fominha"><span class="logo-text"><span class="logo-title">Zé Fominha</span><span class="logo-subtitle">Matando sua fome!</span></span></a></div>
+            <div class="footer-column"><h4>Navegação</h4><ul><li><a href="./index.html">Início</a></li><li><a href="./cardapio.html">Cardápio</a></li><li><a href="./privacidade.html">Privacidade</a></li></ul></div>
+        </div>
+        <p class="footer-copy">&copy; <span id="ano"></span> Zé Fominha. Todos os direitos reservados.</p>
+    </footer>
+    <script defer src="./js/config.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4"></script>
+    <script defer src="./js/supabase-config.js"></script>
+    <script defer src="./js/script.js"></script>
+</body>
+</html>

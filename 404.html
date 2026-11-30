@@ -7,9 +7,35 @@
     <title>Página não encontrada | Zé Fominha</title>
     <link rel="icon" href="./Assets/logo-ze-fominha.jpg" type="image/jpeg">
     <link rel="stylesheet" href="./style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined">
 </head>
 <body>
     <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+    <header class="header">
+        <div class="header-container">
+            <a href="./index.html" class="logo">
+                <img src="./Assets/logo-ze-fominha.jpg" alt="Logo do Zé Fominha">
+                <span class="logo-text"><span class="logo-title">Zé Fominha</span><span class="logo-subtitle">Matando sua fome!</span></span>
+            </a>
+            <nav class="main-nav" id="main-nav" aria-label="Navegação principal">
+                <a href="./index.html" class="nav-link">Início</a>
+                <a href="./cardapio.html" class="nav-link">Cardápio</a>
+                <a href="./sobre.html" class="nav-link">Sobre</a>
+                <a href="./carrinho.html" class="nav-link">Carrinho</a>
+            </nav>
+            <div class="header-actions">
+                <a href="./carrinho.html" class="header-cart" aria-label="Abrir carrinho">
+                    <span class="material-symbols-outlined" aria-hidden="true">shopping_cart</span>
+                    <span>Carrinho</span><span class="cart-count" id="cart-count" aria-live="polite">0</span>
+                </a>
+                <button type="button" id="btn-tema" class="theme-icon" aria-pressed="false" aria-label="Ativar modo escuro" title="Ativar modo escuro">🌙</button>
+                <button type="button" class="hamburguer" id="btn-menu" aria-expanded="false" aria-controls="main-nav" aria-label="Abrir menu">☰</button>
+            </div>
+        </div>
+    </header>
     <main class="auth-main" id="conteudo">
         <section class="auth-card error-card">
             <span class="page-tag">Erro 404</span>
@@ -18,5 +44,9 @@
             <a class="btn-hero" href="./index.html">Voltar ao início</a>
         </section>
     </main>
+    <script defer src="./js/config.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4"></script>
+    <script defer src="./js/supabase-config.js"></script>
+    <script defer src="./js/script.js"></script>
 </body>
 </html>

@@ -225,6 +225,7 @@ function showMessage(element, text, type) {
 function createProductCard(product, compact) {
     const card = document.createElement("article");
     card.className = compact ? "course-card" : "product-card";
+    card.dataset.productId = product.id;
     card.tabIndex = 0;
     card.setAttribute("role", "link");
     card.setAttribute("aria-label", "Ver detalhes de " + product.name);
@@ -331,15 +332,15 @@ function createProductCard(product, compact) {
 
     const quantity = loadCart().filter(function (item) { return item.id === product.id; })
         .reduce(function (total, item) { return total + item.quantity; }, 0);
+    const imageWrap = card.querySelector(".product-image-wrap");
     if (quantity > 0) {
         const quantityElement = document.createElement("span");
         quantityElement.className = "product-cart-quantity";
         quantityElement.textContent = quantity + " no carrinho";
         quantityElement.setAttribute("aria-live", "polite");
-        footer.appendChild(quantityElement);
+        (imageWrap || card).appendChild(quantityElement);
     }
 
-    const imageWrap = card.querySelector(".product-image-wrap");
     footer.append(category, price);
     if (compact) {
         const content = document.createElement("div");
@@ -1061,9 +1062,12 @@ function renderDeliveryInfo() {
     }
     if (Array.isArray(restaurantConfig.promotions)) {
         restaurantConfig.promotions.slice(0, 2).forEach(function (promotion) {
-            const label = promotion && (typeof promotion.title === "string" ? promotion.title : promotion.label);
+            let label = promotion && (typeof promotion.title === "string" ? promotion.title : promotion.label);
+            if (promotion && promotion.type === "freeDelivery" && Number.isSafeInteger(promotion.minimumOrderCents)) {
+                label = "Frete grátis acima de " + formatPrice(promotion.minimumOrderCents / 100).replace(/,00$/, "");
+            }
             if (typeof label === "string" && label.trim()) {
-                items.push({ icon: "sell", text: label.trim() });
+                items.push({ icon: "sell", text: label.trim(), isPromotion: promotion.type === "freeDelivery" });
             }
         });
     }
@@ -1075,7 +1079,7 @@ function renderDeliveryInfo() {
     band.hidden = false;
     items.forEach(function (item) {
         const span = document.createElement("span");
-        span.className = "delivery-info-item";
+        span.className = item.isPromotion ? "delivery-info-item delivery-info-promo" : "delivery-info-item";
         const icon = document.createElement("span");
         icon.className = "material-symbols-outlined";
         icon.setAttribute("aria-hidden", "true");
@@ -1686,6 +1690,7 @@ function updateCart(productId, action, itemOptions, itemKey) {
         renderCart();
         renderFeaturedProducts();
         renderMenu(activeSearch);
+        renderPopularMenu();
         return true;
     }
     showMessage(
@@ -1783,7 +1788,15 @@ function initializeCatalogCategories() {
             button.hidden = true;
             return;
         }
+        const selected = activeCategory === category;
+        button.classList.toggle("is-active", selected);
+        button.setAttribute("aria-pressed", String(selected));
         button.addEventListener("click", function () {
+            document.querySelectorAll("[data-category-jump]").forEach(function (categoryButton) {
+                const selected = categoryButton === button;
+                categoryButton.classList.toggle("is-active", selected);
+                categoryButton.setAttribute("aria-pressed", String(selected));
+            });
             activeCategory = category;
             const filters = document.querySelector(".category-filters");
             if (!filters) {

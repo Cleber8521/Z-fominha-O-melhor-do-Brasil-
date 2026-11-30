@@ -1690,7 +1690,7 @@ body.escuro .carousel-btn:hover {
 
 .product-price {
     color: var(--color-secondary);
-    font-size: 18px;
+    font-size: 20px;
     font-weight: 900;
     white-space: nowrap;
 }
@@ -3247,11 +3247,15 @@ body.escuro.auth-page .header {
     align-items: center;
     gap: 14px;
     flex-wrap: wrap;
-    margin-bottom: 16px;
-    padding: 12px 14px;
+    margin-bottom: 0;
+    padding: 13px 18px;
     border: 1px solid #eadfd0;
     border-radius: 12px;
     background: #fffaf1;
+}
+
+.delivery-info[hidden] {
+    display: none;
 }
 
 .delivery-info-item {
@@ -3259,8 +3263,16 @@ body.escuro.auth-page .header {
     align-items: center;
     gap: 6px;
     color: #3c352b;
-    font-size: 14px;
+    font-size: 15px;
     font-weight: 800;
+}
+
+.delivery-info-promo {
+    color: #675000;
+}
+
+.delivery-info-promo .material-symbols-outlined {
+    color: #a17b00;
 }
 
 .delivery-info-item .material-symbols-outlined {
@@ -3360,13 +3372,18 @@ body.escuro.auth-page .header {
 }
 
 .product-cart-quantity {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 3;
     display: inline-flex;
     border-radius: 999px;
     background: #fff3cd;
     color: #6b5200;
-    padding: 4px 7px;
+    padding: 5px 8px;
     font-size: 12px;
     font-weight: 800;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
 }
 
 .product-badge {
@@ -3448,6 +3465,11 @@ body.escuro .delivery-info {
 body.escuro .delivery-info-item,
 body.escuro .catalog-category-nav button {
     color: #f5f5f5;
+}
+
+body.escuro .delivery-info .delivery-info-promo,
+body.escuro .delivery-info .delivery-info-promo .material-symbols-outlined {
+    color: #ffd34d;
 }
 
 body.escuro .catalog-category-nav button {
@@ -3555,13 +3577,105 @@ body.escuro .catalog-category-nav button {
 }
 
 .home-category-nav {
+    display: block;
+    top: 77px;
+    overflow: visible;
+    margin: 8px 0 0;
+    padding: 0;
+    border: 0;
+    background: color-mix(in srgb, var(--color-bg) 92%, transparent);
+    backdrop-filter: blur(12px);
+}
+
+.home-category-nav-shell {
+    width: 100%;
     max-width: 1200px;
-    margin: 18px auto 0;
-    top: 78px;
+    margin: 0 auto;
+    padding: 0 24px;
+}
+
+.home-category-nav-inner {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    padding: 8px 0 12px;
+    border-bottom: 1px solid var(--color-border);
+    scrollbar-width: none;
+    scroll-snap-type: x proximity;
+}
+
+.home-category-nav-inner::-webkit-scrollbar {
+    display: none;
+}
+
+.home-category-nav button {
+    display: flex;
+    min-width: 82px;
+    flex: 0 0 auto;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 8px;
+    border: 1px solid transparent;
+    border-radius: 14px;
+    background: transparent;
+    color: var(--color-text);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    scroll-snap-align: start;
+    transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease, transform 180ms ease;
+}
+
+.home-category-icon {
+    display: grid;
+    width: 48px;
+    height: 48px;
+    place-items: center;
+    border: 1px solid rgba(187, 13, 13, 0.12);
+    border-radius: 50%;
+    background: #fff3e3;
+    color: var(--brand-red);
+    font-size: 25px;
+    transition: transform 180ms ease, background-color 180ms ease;
+}
+
+.home-category-nav button:hover,
+.home-category-nav button:focus-visible,
+.home-category-nav button.is-active,
+.home-category-nav button[aria-pressed="true"] {
+    border-color: rgba(187, 13, 13, 0.2);
+    background: rgba(187, 13, 13, 0.07);
+    color: var(--brand-red);
+}
+
+.home-category-nav button:hover .home-category-icon,
+.home-category-nav button.is-active .home-category-icon,
+.home-category-nav button[aria-pressed="true"] .home-category-icon {
+    transform: translateY(-2px);
+    background: var(--brand-red);
+    color: #fff;
+}
+
+@media (min-width: 1400px) {
+    .home-category-nav-shell {
+        max-width: 1280px;
+    }
+}
+
+@media (max-width: 768px) {
+    .home-category-nav-shell {
+        padding: 0 18px;
+    }
+}
+
+.home-delivery-container {
+    margin-top: 16px;
 }
 
 .delivery-info {
-    margin-top: 16px;
+    width: 100%;
 }
 
 .product-image-wrap {
@@ -3571,6 +3685,7 @@ body.escuro .catalog-category-nav button {
     margin: -16px -16px 14px;
     overflow: hidden;
     border-radius: 16px 16px 0 0;
+    background: #f7f1e8;
 }
 
 .product-image-wrap .product-photo {
@@ -3578,6 +3693,16 @@ body.escuro .catalog-category-nav button {
     height: 100%;
     margin: 0;
     border-radius: 0;
+}
+
+.product-card[data-product-id="x-burguer"] .product-photo,
+.product-card[data-product-id="x-egg"] .product-photo,
+.product-card[data-product-id="x-tudo"] .product-photo,
+.product-card[data-product-id="x-bacon"] .product-photo,
+.product-card[data-product-id="x-calabresa"] .product-photo,
+.product-card[data-product-id="x-frango"] .product-photo,
+.product-card[data-product-id="x-salada"] .product-photo {
+    mix-blend-mode: multiply;
 }
 
 .product-image-wrap .add-to-cart {
@@ -3690,17 +3815,22 @@ body.escuro .catalog-category-nav button {
     }
 
     .catalog-category-nav {
-        top: 72px;
-        margin-left: -12px;
-        margin-right: -12px;
-        padding-left: 12px;
-        padding-right: 12px;
+        top: 69px;
+    }
+
+    .home-category-nav {
+        margin-top: 12px;
+    }
+
+    .home-category-icon {
+        width: 42px;
+        height: 42px;
+        font-size: 23px;
     }
 
     .delivery-info {
-        display: grid;
-        grid-template-columns: 1fr;
-        gap: 8px;
+        gap: 8px 16px;
+        padding: 11px 13px;
     }
 
     .product-card {
@@ -4060,6 +4190,24 @@ body.escuro .catalog-category-nav button {
     min-height: 320px;
 }
 
+.hero-featured-carousel .featured-slide .product-image-wrap {
+    background:
+        radial-gradient(circle at 76% 44%, rgba(187, 13, 13, 0.35), transparent 40%),
+        linear-gradient(135deg, #171717, #2b1010);
+}
+
+.hero-featured-carousel .featured-slide .product-image-wrap::after {
+    background:
+        linear-gradient(90deg, rgba(10, 10, 10, 0.9) 0%, rgba(10, 10, 10, 0.7) 42%, rgba(10, 10, 10, 0.52) 78%, rgba(10, 10, 10, 0.78) 100%),
+        linear-gradient(0deg, rgba(10, 10, 10, 0.58), transparent 64%);
+}
+
+.hero-featured-carousel .featured-slide .product-photo {
+    transform: scale(1.1);
+    filter: brightness(1.5) saturate(1.12);
+    object-position: center 50%;
+}
+
 .hero-featured-carousel .featured-slide .featured-slide-content {
     inset: auto 0 0;
     width: 100%;
@@ -4121,6 +4269,10 @@ body.escuro .catalog-category-nav button {
 
     .hero-featured-carousel .featured-slide .featured-slide-content {
         padding: 50px 20px 30px;
+    }
+
+    .hero-featured-carousel .featured-slide .product-photo {
+        transform: scale(1.08);
     }
 }
 

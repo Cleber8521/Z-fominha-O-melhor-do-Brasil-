@@ -198,14 +198,35 @@
             </div>
         </section>
 
-        <div class="container delivery-info" id="delivery-info" aria-label="Informações de entrega" hidden></div>
+        <div class="container home-delivery-container">
+            <div class="delivery-info" id="delivery-info" aria-label="Informações de entrega" hidden></div>
+        </div>
 
         <nav class="catalog-category-nav home-category-nav" aria-label="Categorias do cardápio">
-            <button type="button" data-category-jump="Hambúrguer">Lanches</button>
-            <button type="button" data-category-jump="Combo">Combos</button>
-            <button type="button" data-category-jump="Hot dog">Hot Dogs</button>
-            <button type="button" data-category-jump="Porção">Porções</button>
-            <button type="button" data-category-jump="Bebida">Bebidas</button>
+            <div class="home-category-nav-shell">
+                <div class="home-category-nav-inner">
+                    <button type="button" data-category-jump="Hambúrguer" aria-pressed="false">
+                        <span class="home-category-icon material-symbols-outlined" aria-hidden="true">lunch_dining</span>
+                        <span>Lanches</span>
+                    </button>
+                    <button type="button" data-category-jump="Combo" aria-pressed="false">
+                        <span class="home-category-icon material-symbols-outlined" aria-hidden="true">fastfood</span>
+                        <span>Combos</span>
+                    </button>
+                    <button type="button" data-category-jump="Hot dog" aria-pressed="false">
+                        <span class="home-category-icon material-symbols-outlined" aria-hidden="true">set_meal</span>
+                        <span>Hot Dogs</span>
+                    </button>
+                    <button type="button" data-category-jump="Porção" aria-pressed="false">
+                        <span class="home-category-icon material-symbols-outlined" aria-hidden="true">tapas</span>
+                        <span>Porções</span>
+                    </button>
+                    <button type="button" data-category-jump="Bebida" aria-pressed="false">
+                        <span class="home-category-icon material-symbols-outlined" aria-hidden="true">local_drink</span>
+                        <span>Bebidas</span>
+                    </button>
+                </div>
+            </div>
         </nav>
 
         <section class="popular-menu" id="mais-populares" aria-labelledby="popular-menu-title">
